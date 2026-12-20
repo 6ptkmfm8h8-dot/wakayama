@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>若山電設管理アプリ</title>
+<meta name="claude:search" content="アンドパッド風の現場管理アプリ。案件一覧、工程表(バーチャート)、資料フォルダ、現場報告を管理できる。スマホ向けのシンプルな建設現場管理ツール。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><style>
+:root{--bg:#f5f5f5;--card:#fff;--tx:#222;--sub:#777;--ac:#2f8f6b;--ln:#e3e3e3;--bar:#3fae86;--done:#aaa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#232323;--tx:#eee;--sub:#999;--ln:#383838;--done:#666}}
+:root[data-theme="dark"]{--bg:#161616;--card:#232323;--tx:#eee;--sub:#999;--ln:#383838;--done:#666}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;padding-bottom:70px}
+header{background:var(--card);padding:14px 16px;font-weight:700;font-size:17px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header button{background:none;border:0;color:var(--ac);font-size:22px;padding:0}
+.chips{display:flex;gap:8px;padding:12px;overflow-x:auto}
+.chip{border:0;border-radius:6px;padding:8px 14px;background:var(--card);color:var(--tx);white-space:nowrap;font-size:14px}
+.chip.on{background:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+.pc{background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--ln);cursor:pointer}
+.pc .im{height:110px;background:linear-gradient(135deg,#bbb,#ddd);position:relative;display:flex;align-items:center;justify-content:center;font-size:42px}
+.pc .st{position:absolute;left:8px;top:8px;font-size:12px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px}
+.pc .bd{padding:10px}.pc b{display:block;font-size:14px}.pc small{color:var(--sub)}
+.prog{height:5px;background:var(--ln);border-radius:3px;margin-top:8px}.prog i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.menu button,.btn{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:14px;color:var(--tx);font-size:15px;text-align:left}
+.menu button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.p{background:var(--ac);color:#fff;border-color:var(--ac);text-align:center}
+.sec{padding:0 12px 12px}
+.row{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row small{color:var(--sub);display:block}
+.gantt{background:var(--card);border:1px solid var(--ln);border-radius:8px;overflow-x:auto}
+.gin{min-width:640px;position:relative}
+.gr{position:relative;height:34px;border-bottom:1px solid var(--ln)}
+.gb{position:absolute;top:6px;height:22px;border-radius:4px;background:var(--bar);color:#fff;font-size:12px;padding:3px 6px;white-space:nowrap;overflow:hidden;min-width:8px}
+.gb.d{background:var(--done)}
+.today{position:absolute;top:0;bottom:0;width:2px;background:#d33;z-index:2}
+.gh{height:26px;font-size:11px;color:var(--sub);position:relative;border-bottom:1px solid var(--ln)}
+.gh span{position:absolute;top:5px}
+form{display:grid;gap:8px;padding:12px;background:var(--card);border:1px solid var(--ln);border-radius:8px;margin-bottom:12px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);width:100%}
+label{font-size:12px;color:var(--sub)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:10px 0;color:var(--sub);font-size:11px}
+nav button.on{color:var(--ac);font-weight:700}nav b{display:block;font-size:20px}
+.sec>.btn,.sec>a.btn{display:block;width:100%;margin-bottom:8px;text-decoration:none}a.btn{display:inline-block;text-decoration:none;padding:8px 12px}
+header{background:linear-gradient(135deg,#2f8f6b,#1d6b53);color:#fff;border:0}header button{color:#fff}
+.menu{display:flex;overflow-x:auto;gap:8px;padding:12px}.menu button{white-space:nowrap;padding:9px 14px;border-radius:20px;font-size:14px;flex:none}
+.pc,.row,form,.gantt{box-shadow:0 1px 4px rgba(0,0,0,.08)}.pc,.row{border-radius:12px}
+.pc{position:relative}.live{position:absolute;right:10px;bottom:10px;width:14px;height:14px;border-radius:50%;background:#2ee67a;box-shadow:0 0 8px 2px rgba(46,230,122,.9);animation:pl 1.6s infinite;z-index:2}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(46,230,122,.8)}70%{box-shadow:0 0 0 12px rgba(46,230,122,0)}100%{box-shadow:0 0 0 0 rgba(46,230,122,0)}}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--ac);color:#fff;margin-left:6px}.badge.g{background:#3a9d5d}.badge.b{background:#4a8fd9}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font-size:20px;color:var(--ac)}.kpi small{color:var(--sub);font-size:11px;display:block}.x{background:none;border:0;color:var(--sub);font-size:18px}
+</style></head><body>
+<header id="hd"></header><div id="app"></div>
+<nav><button data-t="list" class="on"><b>🏠</b>案件一覧</button><button data-t="today"><b>📅</b>今日の予定</button><button data-t="att"><b>🕘</b>勤怠</button><button data-t="map"><b>🗺</b>マップ</button><button data-t="add"><b>＋</b>案件追加</button></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
+<script>
+const KEY="genba-v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const seed=()=>[
+{id:1,name:"サンプルA邸新築工事",addr:"大分県〇〇市1-2-3",status:"進行中",start:D(-100),end:D(1),
+tasks:[{n:"基礎工事",s:D(-95),e:D(-80),done:1},{n:"上棟",s:D(-70),e:D(-65),done:1},{n:"電気設備器具取付工事",s:D(-12),e:D(-3),done:1},{n:"美装工事",s:D(-4),e:D(-1),done:0},{n:"完工確認",s:D(1),e:D(1),done:0},{n:"引渡し",s:D(6),e:D(6),done:0}],
+docs:[{f:"01_決定図",c:1},{f:"02_確認申請図面",c:1},{f:"03_施工図",c:16},{f:"04_承認図・プランボード",c:6},{f:"05_その他",c:1},{f:"未分類",c:11}],
+reports:[{d:D(-1),t:"美装工事 開始。養生確認済み。"}]},
+{id:2,name:"サンプルB邸新築工事",addr:"大分県〇〇郡2-5",status:"着工前",start:D(10),end:D(150),tasks:[{n:"地鎮祭",s:D(10),e:D(10),done:0},{n:"基礎工事",s:D(14),e:D(30),done:0}],docs:[{f:"01_決定図",c:0}],reports:[]},
+{id:3,name:"サンプルC会 総会会場",addr:"大分市△△9-20",status:"契約前",start:D(30),end:D(60),tasks:[],docs:[],reports:[]}];
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const CLOUD=!!(window.FBCONFIG&&window.FBCONFIG.apiKey&&window.firebase);
+if(!S||!S.length)S=CLOUD?[]:seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD&&window.sync)window.sync()};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dd=s=>(new Date(s)-new Date(today()))/864e5;
+let st={t:"list",f:"すべて",pid:null,tab:"gantt"};
+const STS=["契約前","着工前","進行中","完工"];
+const prog=p=>{const t=p.tasks.length;return t?Math.round(p.tasks.filter(x=>x.done).length/t*100):0};
+function render(){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.t&&!st.pid));
+ const h=$("#hd"),a=$("#app");
+ if(st.pid){const p=S.find(x=>x.id===st.pid);return detail(p,h,a)}
+ if(st.t==="list"){h.innerHTML="⚡ 若山電設管理アプリ";
+  a.innerHTML=`<div class="chips">${["すべて",...STS].map(x=>`<button class="chip ${x===st.f?"on":""}" data-f="${x}">${x}</button>`).join("")}</div><div class="grid">${S.filter(p=>st.f==="すべて"||p.status===st.f).map(p=>`<div class="pc" data-p="${p.id}">${(p.visits||[]).some(v=>!v.out)?"<span class='live' title='入場中'></span>":""}<div class="im">🏠<span class="st">${p.status}</span></div><div class="bd"><b>${esc(p.name)}</b><small>${esc(p.addr)}</small><div class="prog"><i style="width:${prog(p)}%"></i></div></div></div>`).join("")}</div>`;
+ }else if(st.t==='att'){attView(h,a)}else if(st.t==='map'){mapView(h,a)}else if(st.t==="today"){h.innerHTML="今日の予定 "+today();
+  const items=[];S.forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.s<=today()&&t.e>=today())items.push([p,t])}));
+  const late=[];S.forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.e<today())late.push([p,t])}));
+  const li=(arr)=>arr.map(([p,t])=>`<div class="row" data-p="${p.id}"><div>${esc(t.n)}<small>${esc(p.name)}・${t.s}〜${t.e}</small></div></div>`).join("")||`<div class="row"><small>なし</small></div>`;
+  a.innerHTML=`<div class="sec"><h3>本日の作業</h3>${li(items)}<h3>遅れている作業</h3>${li(late)}<h3>20時の日報</h3><div class="row"><small>各案件の「報告」タブから今日の報告を追加できます。</small></div></div>`;
+ }else{h.innerHTML="案件追加";
+  a.innerHTML=`<div class="sec"><form id="fp"><label>案件名</label><input name="name" required><label>住所</label><input name="addr"><label>状態</label><select name="status">${STS.map(s=>`<option>${s}</option>`).join("")}</select><label>着工日</label><input type="date" name="start" value="${today()}"><label>完成日</label><input type="date" name="end" value="${D(120)}"><button class="btn p">追加する</button></form></div>`;
+  $("#fp").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.unshift({id:Date.now(),name:f.get("name"),addr:f.get("addr"),status:f.get("status"),start:f.get("start"),end:f.get("end"),tasks:[],docs:[{f:"01_決定図",c:0},{f:"03_施工図",c:0},{f:"未分類",c:0}],reports:[]});save();st.t="list";render()};
+ }
+}
+function detail(p,h,a){
+ h.innerHTML=`<button id="bk">‹</button>${esc(p.name)}`;
+ ['photos','money','members','chat','visits','groups'].forEach(k=>{p[k]=p[k]||[]});const tabs=[['gantt','📊 工程表'],['photos','📷 写真'],['docs','📄 資料'],['money','💴 見積・請求'],['visits','🚪 入退場'],['groups','🧑‍🤝‍🧑 グループ担当'],['members','👥 メンバー'],['chat','💬 チャット'],['gps','📍 GPS・地図'],['import','📥 手帳取込'],["rep","📋 報告一覧"],["info","🏠 詳細情報"]];
+ let body="";
+ if(st.tab==="gantt"){
+  const all=p.tasks.flatMap(t=>[t.s,t.e]).concat([p.start,p.end]).sort();
+  const min=new Date(all[0]),max=new Date(all[all.length-1]);const span=Math.max(1,(max-min)/864e5+1);
+  const pos=s=>(new Date(s)-min)/864e5/span*100;
+  const tl=pos(today());
+  let hd="";for(let i=0;i<span;i+=Math.ceil(span/8)){const d=new Date(min);d.setDate(d.getDate()+i);hd+=`<span style="left:${i/span*100}%">${d.getMonth()+1}/${d.getDate()}</span>`}
+  body=`<div class="sec"><div class="gantt"><div class="gin"><div class="gh">${hd}</div>${tl>=0&&tl<=100?`<div class="today" style="left:${tl}%"></div>`:""}${p.tasks.map((t,i)=>`<div class="gr"><div class="gb ${t.done?"d":""}" style="left:${pos(t.s)}%;width:${Math.max(1.5,(new Date(t.e)-new Date(t.s))/864e5/span*100+100/span)}%">${esc(t.n)}</div></div>`).join("")}</div></div>
+  ${p.tasks.map((t,i)=>`<div class="row"><div>${esc(t.n)}${t.g?`<span class='badge b'>${esc(t.g)}</span>`:''}<small>${t.s}〜${t.e}</small></div><div><button class="x" data-done="${i}">${t.done?"✅":"⬜"}</button><button class="x" data-del="${i}">🗑</button></div></div>`).join("")}
+  <form id="ft"><label>担当グループ</label><select name="g"><option value="">(未設定)</option>${p.groups.map(g=>`<option>${esc(g.name)}</option>`).join("")}</select><label>工程名</label><input name="n" required><label>開始日</label><input type="date" name="s" value="${today()}"><label>終了日</label><input type="date" name="e" value="${today()}"><button class="btn p">工程を追加</button></form></div>`;
+ }else if(st.tab==="docs"){
+  body=`<div class="sec">${p.docs.map(d=>`<div class="row"><div>📁 ${esc(d.f)}<small>${d.c}項目</small></div><button class="x" data-up="${esc(d.f)}">＋</button></div>`).join("")}<form id="fd"><label>フォルダ名</label><input name="f" required><button class="btn p">フォルダ追加</button></form></div>`;
+ }else if(st.tab==='visits'){
+  const open=p.visits.filter(v=>!v.out),gb=v=>v.g?`<span class='badge b'>${esc(v.g)}</span>`:'';
+  body=`<div class='sec'><form id='fv'><label>入場する人</label><input name='n' list='ml' required placeholder='名前'><datalist id='ml'>${p.members.map(m=>`<option value='${esc(m.n)}'>`).join('')}</datalist><button class='btn p'>🚪 入場する(時刻と現在地を記録)</button></form><h3>現在入場中</h3>${open.map(v=>`<div class='row'><div>${esc(v.n)}${gb(v)}<span class='badge g'>入場中</span><small>${hm(v.in)} 〜 (${dur(v.in,new Date().toISOString())})</small></div><button class='btn' data-vo='${v.id}'>退場</button></div>`).join('')||`<div class='row'><small>いません</small></div>`}<h3>入退場履歴</h3>${p.visits.filter(v=>v.out).map(v=>`<div class='row'><div>${esc(v.n)}${gb(v)}<small>${dt(v.in)} ${hm(v.in)} 〜 ${hm(v.out)}(滞在 ${dur(v.in,v.out)})${v.il&&p.loc?'・入場時 現場から'+(dist(v.il,p.loc)*1000).toFixed(0)+'m':''}</small></div><button class='x' data-vd='${v.id}'>🗑</button></div>`).join('')}</div>`;
+ }else if(st.tab==='groups'){
+  body=`<div class='sec'>${p.groups.map((g,i)=>{const ms=p.members.filter(m=>m.g===g.name),inn=p.visits.filter(v=>!v.out&&v.g===g.name).length;return `<div class='row' style='display:block'><div style='display:flex;justify-content:space-between'><b>${esc(g.name)}</b><button class='x' data-gd='${i}'>🗑</button></div><small>担当者: ${esc(g.leader)}・業務: ${esc(g.work||'-')}</small><small>現場に入場中 ${inn}人</small>${ms.map(m=>`<div style='margin-top:6px'>${esc(m.n)} <a class='btn' href='tel:${esc(m.t)}'>📞</a></div>`).join('')}</div>`}).join('')}<form id='fg'><label>グループ名(例: 電気班)</label><input name='name' required><label>担当者(リーダー)</label><input name='leader' required><label>担当業務</label><input name='work'><button class='btn p'>グループ作成</button></form><form id='fa'><label>メンバーをグループへ割り当て</label><select name='m'>${p.members.map(m=>`<option>${esc(m.n)}</option>`).join('')}</select><select name='g'>${p.groups.map(g=>`<option>${esc(g.name)}</option>`).join('')}</select><button class='btn p'>割り当て</button></form></div>`;
+ }else if(st.tab==='photos'){
+  body=`<div class='sec'><label class='btn p' style='display:block;text-align:center'>📷 写真を追加<input type='file' id='pf' accept='image/*' multiple hidden></label><div class='grid' style='padding:12px 0'>${p.photos.map((x,i)=>`<div class='pc'><img src='${x.u}' style='width:100%;height:120px;object-fit:cover;display:block'><div class='bd'><small>${x.d}</small> <button class='x' data-pd='${i}'>🗑</button></div></div>`).join('')}</div></div>`;
+ }else if(st.tab==='money'){
+  body=`<div class='sec'>${T.map(k=>`<h3>${k}　¥${p.money.filter(x=>x.k===k).reduce((s,x)=>s+x.a,0).toLocaleString()}</h3>`).join('')}${p.money.map((x,i)=>`<div class='row'><div>${esc(x.n)}<small>${x.k}・¥${x.a.toLocaleString()}</small></div><button class='x' data-md='${i}'>🗑</button></div>`).join('')}<form id='fm'><label>種別</label><select name='k'>${T.map(k=>`<option>${k}</option>`).join('')}</select><label>内容</label><input name='n' required><label>金額(円)</label><input name='a' type='number'><button class='btn p'>追加</button></form></div>`;
+ }else if(st.tab==='members'){
+  body=`<div class='sec'>${p.members.map((m,i)=>`<div class='row'><div>${esc(m.n)}<small>${esc(m.r)}・${esc(m.t)}${m.g?'・'+esc(m.g):''}</small></div><div><a class='btn p' href='tel:${esc(m.t)}'>📞 通話</a> <button class='x' data-bd='${i}'>🗑</button></div></div>`).join('')}<form id='fmb'><label>名前</label><input name='n' required><label>役割(例: 現場監督・大工)</label><input name='r'><label>電話番号</label><input name='t' type='tel'><button class='btn p'>メンバー追加</button></form></div>`;
+ }else if(st.tab==='chat'){
+  body=`<div class='sec'>${p.chat.map(m=>`<div class='row'><div>${esc(m.t)}<small>${esc(m.w)}・${m.d}</small></div></div>`).join('')}<form id='fc'><label>名前</label><input name='w' placeholder='自分'><label>メッセージ</label><input name='t' required><button class='btn p'>送信</button></form><div class='row'><small>※この端末内のメモ型チャットです。複数人でのリアルタイム共有は次の改良で対応します。</small></div></div>`;
+ }else if(st.tab==='gps'){
+  const q=encodeURIComponent(p.loc?p.loc.la+','+p.loc.lo:p.addr);
+  body=`<div class='sec'><div class='row'><div>現場住所<small>${esc(p.addr)}</small><small>登録位置: ${p.loc?p.loc.la.toFixed(5)+', '+p.loc.lo.toFixed(5):'未登録'}</small></div></div><div class='row' id='gm'><small>下のボタンで位置情報を取得します</small></div><button class='btn p' id='g3'>📍 現場に到着(報告に記録)</button><button class='btn' id='g1'>現在地と現場までの距離</button><button class='btn' id='g2'>今の場所を現場位置に登録</button><a class='btn' target='_blank' href='https://www.google.com/maps/search/?api=1&query=${q}'>🗺 地図で開く</a><a class='btn' target='_blank' href='https://www.google.com/maps/dir/?api=1&destination=${q}'>🚗 ルート案内</a></div>`;
+ }else if(st.tab==='import'){
+  body=`<div class='sec'><div class='row'><small>手帳の日程を1行ずつ貼り付け。例:<br>12/24 基礎工事<br>12/24-12/26 電気工事</small></div><form id='fim'><textarea name='t' rows='8' required></textarea><button class='btn p'>工程に取り込む</button></form></div>`;
+ }else if(st.tab==="rep"){
+  body=`<div class="sec"><form id="fr"><label>${today()} の報告</label><textarea name="t" rows="3" required placeholder="今日の作業内容・気づき"></textarea><button class="btn p">報告を追加</button></form>${p.reports.map((r,i)=>`<div class="row"><div>${esc(r.t)}<small>${r.d}</small></div><button class="x" data-rd="${i}">🗑</button></div>`).join("")}</div>`;
+ }else{
+  body=`<div class="sec"><form id="fi"><label>案件名</label><input name="name" value="${esc(p.name)}"><label>住所</label><input name="addr" value="${esc(p.addr)}"><label>状態</label><select name="status">${STS.map(s=>`<option ${s===p.status?"selected":""}>${s}</option>`).join("")}</select><label>着工日</label><input type="date" name="start" value="${p.start}"><label>完成日</label><input type="date" name="end" value="${p.end}"><button class="btn p">保存</button></form><button class="btn" id="dp">この案件を削除</button></div>`;
+ }
+ a.innerHTML=`<div class='sec' style='padding-top:12px'><div class='kpi'><div><b>${prog(p)}%</b><small>進捗</small></div><div><b>${p.visits.filter(v=>!v.out).length}</b><small>現在入場中</small></div><div><b>${Math.max(0,Math.ceil(dd(p.end)))}</b><small>完成まで(日)</small></div></div></div><div class="menu">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===st.tab?"on":""}">${l}</button>`).join("")}</div>${body}`;
+ $("#bk").onclick=()=>{st.pid=null;render()};
+ const frm=(id,fn)=>{const f=$(id);if(f)f.onsubmit=e=>{e.preventDefault();fn(new FormData(f));save();render()}};
+ frm("#ft",f=>p.tasks.push({n:f.get("n"),s:f.get("s"),e:f.get("e")<f.get("s")?f.get("s"):f.get("e"),done:0,g:f.get("g")||""}));
+ frm("#fd",f=>p.docs.push({f:f.get("f"),c:0}));
+ frm("#fr",f=>p.reports.unshift({d:today(),t:f.get("t")}));
+ frm("#fi",f=>{p.name=f.get("name");p.addr=f.get("addr");p.status=f.get("status");p.start=f.get("start");p.end=f.get("end")});
+ extra(p);const dp=$("#dp");if(dp)dp.onclick=function(){if(this.dataset.s){S=S.filter(x=>x.id!==p.id);save();st.pid=null;render()}else{this.dataset.s=1;this.textContent="もう一度押すと削除します"}};
+}
+const T=['見積','請負','請求'];
+let DB=null,ME=null,LOCS=[],WID=null,LAST=0,SUB=false;
+function stamp(p,v,k){gps(pos=>{if(!pos)return;v[k==='in'?'il':'ol']=pos;save();mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).set({n:v.n,pn:p.name,sla:p.loc?p.loc.la:null,slo:p.loc?p.loc.lo:null,la:pos.la,lo:pos.lo,t:new Date().toISOString(),out:k==='out'}).catch(()=>{})})})}
+async function mapInit(){if(SUB)return;SUB=true;try{const u=await claude.use('user'),d=await claude.use('db');if(!d||!u){SUB=false;return}DB=d;ME=await u.id();d.collection('locs').onSnapshot(s=>{LOCS=s.docs.map(x=>x.data());if(st.t==='map'&&!st.pid)mapDraw()},()=>{})}catch(e){SUB=false}}
+function mapView(h,a){
+ h.innerHTML='🗺 メンバーの現在地';
+ let nm='';try{nm=localStorage.getItem('genba-me')||''}catch(e){}
+ const op=S.find(p=>(p.visits||[]).some(v=>!v.out))||S[0];
+ a.innerHTML=`<div class='sec' style='padding-top:12px'><div class='row' style='display:block'><b>自分の位置を共有</b><label>名前</label><input id='mnm' value='${esc(nm)}'><label>今日の現場</label><select id='msite'>${S.map(p=>`<option value='${p.id}' ${op&&p.id===op.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class='btn p' style='margin-top:8px;width:100%' id='mshare'>${WID!=null?'⏹ 共有を止める':'📡 位置の共有をはじめる'}</button><small id='mst'>${WID!=null?'共有中(画面を開いている間、約30秒ごとに更新)':''}</small><small>共有中は位置が管理者に見えます。従業員の方にはあらかじめ周知してください。</small></div><div id='mapbox'></div></div>`;
+ $('#mshare').onclick=mapShare;mapInit();mapDraw();
+}
+function mapShare(){
+ if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null;mapView($('#hd'),$('#app'));return}
+ if(!DB||!navigator.geolocation){$('#mst').textContent='共有機能が使えません(ログインとアクセス権が必要です)';return}
+ const nm=$('#mnm').value.trim();if(!nm){$('#mst').textContent='名前を入れてください';return}
+ try{localStorage.setItem('genba-me',nm)}catch(e){}
+ const p=S.find(x=>x.id==$('#msite').value);
+ WID=navigator.geolocation.watchPosition(q=>{const now=Date.now();if(now-LAST<30000)return;LAST=now;DB.doc('locs/'+ME).set({n:nm,pn:p?p.name:'',sla:p&&p.loc?p.loc.la:null,slo:p&&p.loc?p.loc.lo:null,la:q.coords.latitude,lo:q.coords.longitude,t:new Date().toISOString()}).catch(()=>{})},()=>{const m=$('#mst');if(m)m.textContent='位置情報が許可されていません'},{enableHighAccuracy:true});
+ mapView($('#hd'),$('#app'));
+}
+function mapDraw(){mapDraw0();const box=$('#mapbox'),W=window.LASTW,sv=box&&box.querySelector('svg');if(!window.L||!sv||!W)return;const d=document.createElement('div');d.style.cssText='height:320px;border-radius:8px';sv.replaceWith(d);const m=L.map(d);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);const b=[];W.forEach(w=>{b.push([w.la,w.lo]);L.circleMarker([w.la,w.lo],{radius:9,color:w.c,fillColor:w.c,fillOpacity:.9}).bindTooltip(w.n,{permanent:true,direction:'top'}).addTo(m);if(w.sla!=null){b.push([w.sla,w.slo]);L.marker([w.sla,w.slo]).bindTooltip(w.pn).addTo(m)}});m.fitBounds(b,{padding:[30,30],maxZoom:17})}
+function mapDraw0(){
+ const box=$('#mapbox');if(!box)return;
+ const W=[];LOCS.forEach(d=>{if(d.out)return;const la=+d.la,lo=+d.lo;if(isNaN(la)||isNaN(lo))return;const sla=d.sla==null?null:+d.sla,slo=d.slo==null?null:+d.slo,age=(Date.now()-new Date(d.t))/6e4,km=sla==null?null:dist({la:la,lo:lo},{la:sla,lo:slo}),stale=age>10,far=km!=null&&km>0.3;W.push({n:d.n,pn:d.pn,la:la,lo:lo,sla:sla,slo:slo,t:d.t,km:km,stale:stale,far:far,c:stale||km==null?'#999':far?'#d33':'#2e9e5b'})});
+ if(!W.length){box.innerHTML="<div class='row'><small>共有中のメンバーはいません</small></div>";return}
+ const pts=[];W.forEach(w=>{pts.push([w.la,w.lo]);if(w.sla!=null)pts.push([w.sla,w.slo])});
+ const la0=Math.min(...pts.map(x=>x[0])),la1=Math.max(...pts.map(x=>x[0])),lo0=Math.min(...pts.map(x=>x[1])),lo1=Math.max(...pts.map(x=>x[1])),sa=Math.max(la1-la0,0.002),so=Math.max(lo1-lo0,0.002);
+ const X=lo=>20+(lo-lo0)/so*300,Y=la=>280-(la-la0)/sa*260;
+ let g='';W.forEach(w=>{if(w.sla!=null)g+=`<line x1='${X(w.lo)}' y1='${Y(w.la)}' x2='${X(w.slo)}' y2='${Y(w.sla)}' stroke='#999' stroke-dasharray='4'/><rect x='${X(w.slo)-6}' y='${Y(w.sla)-6}' width='12' height='12' fill='#4a8fd9'/><text x='${X(w.slo)+9}' y='${Y(w.sla)+4}' font-size='10' fill='currentColor'>${esc(w.pn)}</text>`;g+=`<circle cx='${X(w.lo)}' cy='${Y(w.la)}' r='7' fill='${w.c}'/><text x='${X(w.lo)+10}' y='${Y(w.la)-8}' font-size='11' font-weight='700' fill='currentColor'>${esc(w.n)}</text>`});
+ window.LASTW=W;const bad=W.some(w=>w.far&&!w.stale);
+ box.innerHTML=`${bad?"<div class='row' style='color:#d33'><b>⚠ 現場から離れている人がいます</b></div>":''}<div class='row' style='display:block'><svg viewBox='0 0 340 300' style='width:100%;background:var(--bg);border-radius:8px'>${g}</svg><small>●緡=現場内 ●赤=現場から300m以上 ●灰=更新なし/現場位置未登録 ■=現場</small></div>${W.map(w=>`<div class='row'><div>${esc(w.n)}<span class='badge' style='background:${w.c}'>${w.stale?'更新なし':w.km==null?'現場位置未登録':w.far?'離れています':'現場にいます'}</span><small>${esc(w.pn||'現場未選択')}${w.km==null?'':'・現場まで'+(w.km*1000).toFixed(0)+'m'}・${hm(w.t)}更新</small></div><a class='btn' target='_blank' href='https://www.google.com/maps/search/?api=1&query=${w.la},${w.lo}'>地図</a></div>`).join('')}`;
+}
+const ld=s=>{const d=new Date(s);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function attView(h,a){
+ h.innerHTML='🕘 勤怠・入退場';
+ st.day=st.day||ld(new Date());st.mode=st.mode||'day';st.pf=st.pf||'';st.brk=st.brk||0;st.rate=st.rate||0;
+ const V=[];S.forEach(p=>(p.visits||[]).forEach(v=>V.push({p:p,v:v})));
+ const names=[...new Set(V.map(x=>x.v.n))];
+ const mins=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
+ const H=m=>(m/60).toFixed(2)+'h';
+ const mo=st.mode==='month';
+ const net=m=>m>0?Math.max(0,m-st.brk):0;
+ const by=(arr)=>{const o={};arr.forEach(x=>{const k=x.v.n;(o[k]=o[k]||{m:0,d:{},s:new Set()});const r=o[k],d=ld(x.v.in);r.m+=mins(x.v);r.d[d]=(r.d[d]||0)+mins(x.v);r.s.add(x.p.id)});return o};
+ let body='';
+ if(!mo){
+  const rows=V.filter(x=>ld(x.v.in)===st.day&&(!st.pf||x.v.n===st.pf)).sort((x,y)=>x.v.in<y.v.in?-1:1);
+  const tk=x=>x.p.tasks.filter(t=>!t.done&&t.s<=st.day&&t.e>=st.day).map(t=>t.n).join('・')||'-';
+  const sm=by(rows);
+  body=`<h3>この日の現場入退場</h3>${rows.map(x=>`<div class='row' style='display:block'><b>${esc(x.p.name)}</b><small>${esc(tk(x))}</small><div>${x.v.g?esc(x.v.g)+' ':''}${esc(x.v.n)}</div><small>${st.day.replace(/-/g,'/')} ${hm(x.v.in)} ～ ${x.v.out?hm(x.v.out):'入場中'}</small></div>`).join('')||`<div class='row'><small>この日の記録はありません</small></div>`}<h3>一人ずつの労働時間(休憩控除後)</h3>${Object.keys(sm).map(n=>`<div class='row'><div>${esc(n)}<small>${sm[n].s.size}現場・実働 ${H(sm[n].m)}・休憩 ${st.brk}分</small></div><b>${H(net(sm[n].m))}</b></div>`).join('')||`<div class='row'><small>なし</small></div>`}`;
+ }else{
+  const mk=st.day.slice(0,7),rows=V.filter(x=>ld(x.v.in).slice(0,7)===mk&&(!st.pf||x.v.n===st.pf)),sm=by(rows);
+  body=`<div class='sec' style='padding:0'><label>時給(円)</label><input id='arate' type='number' value='${st.rate||''}' placeholder='例: 2500'></div>${Object.keys(sm).map(n=>{const ds=Object.keys(sm[n].d).sort(),tot=ds.reduce((s,d)=>s+net(sm[n].d[d]),0);return `<div class='row' style='display:block;margin-top:12px'><div style='display:flex;justify-content:space-between'><b>${esc(n)}</b><b>${H(tot)}</b></div><small>出勤 ${ds.length}日${st.rate?' ・ 給与目安 ¥'+Math.round(tot/60*st.rate).toLocaleString():''}</small>${ds.map(d=>`<div style='display:flex;justify-content:space-between;border-top:1px solid var(--ln);padding:6px 0'><span>${d.slice(5).replace('-','/')}</span><span>${H(net(sm[n].d[d]))}</span></div>`).join('')}</div>`}).join('')||`<div class='row'><small>この月の記録はありません</small></div>`}`;
+ }
+ a.innerHTML=`<div class='chips'><button class='chip ${mo?'':'on'}' data-am='day'>日別</button><button class='chip ${mo?'on':''}' data-am='month'>月別(給与計算)</button></div><div class='sec'><div class='row' style='justify-content:space-between'><button class='x' id='apv'>‹ 前${mo?'月':'日'}</button><b>${mo?st.day.slice(0,7).replace('-','/'):st.day.replace(/-/g,'/')}</b><button class='x' id='anx'>翌${mo?'月':'日'} ›</button></div><label>人で絞る</label><select id='apf'><option value=''>全員</option>${names.map(n=>`<option ${n===st.pf?'selected':''}>${esc(n)}</option>`).join('')}</select><label>1日の休憩控除(分)</label><input id='abrk' type='number' value='${st.brk}'>${body}</div>`;
+ document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.am;render()});
+ const sh=n=>{const d=new Date(st.day);if(mo)d.setMonth(d.getMonth()+n,1);else d.setDate(d.getDate()+n);st.day=ld(d);render()};
+ $('#apv').onclick=()=>sh(-1);$('#anx').onclick=()=>sh(1);
+ $('#apf').onchange=e=>{st.pf=e.target.value;render()};
+ $('#abrk').onchange=e=>{st.brk=+e.target.value||0;render()};
+ const ar=$('#arate');if(ar)ar.onchange=e=>{st.rate=+e.target.value||0;render()};
+}
+const pad=x=>String(x).padStart(2,'0');
+const hm=s=>{const d=new Date(s);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dt=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
+const dur=(a,b)=>{const m=Math.max(0,Math.round((new Date(b)-new Date(a))/6e4));return Math.floor(m/60)+'時間'+m%60+'分'};
+function gps(cb){if(!navigator.geolocation){cb(null,'この端末では使えません');return}navigator.geolocation.getCurrentPosition(q=>cb({la:q.coords.latitude,lo:q.coords.longitude}),()=>cb(null,'位置情報を取得できません(許可設定を確認してください)'),{enableHighAccuracy:true,timeout:10000})}
+const dist=(a,b)=>{const r=x=>x*Math.PI/180,u=Math.sin(r(b.la-a.la)/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(r(b.lo-a.lo)/2)**2;return 12742*Math.asin(Math.sqrt(u))};
+function extra(p){
+ const F=(id,fn)=>{const f=$(id);if(f)f.onsubmit=ev=>{ev.preventDefault();fn(new FormData(f));save();render()}};
+ const pf=$('#pf');if(pf)pf.onchange=()=>{const fs=[...pf.files];let n=fs.length;fs.forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);p.photos.unshift({u:c.toDataURL('image/jpeg',0.6),d:today()});if(--n==0){save();render()}};im.src=r.result};r.readAsDataURL(f)})};
+ F('#fv',f=>{const m=p.members.find(x=>x.n===f.get('n')),v={id:Date.now(),n:f.get('n'),g:m&&m.g||'',in:new Date().toISOString(),out:null};p.visits.unshift(v);stamp(p,v,'in')});
+ F('#fg',f=>p.groups.push({name:f.get('name'),leader:f.get('leader'),work:f.get('work')}));
+ F('#fa',f=>{const m=p.members.find(x=>x.n===f.get('m'));if(m)m.g=f.get('g')});
+ F('#fm',f=>p.money.push({k:f.get('k'),n:f.get('n'),a:+f.get('a')||0}));
+ F('#fmb',f=>p.members.push({n:f.get('n'),r:f.get('r'),t:f.get('t')}));
+ F('#fc',f=>p.chat.push({w:f.get('w')||'自分',t:f.get('t'),d:today()}));
+ F('#fim',f=>{const y=new Date().getFullYear(),z=x=>String(x).padStart(2,'0');f.get('t').split(String.fromCharCode(10)).forEach(l=>{const m=l.trim().match(/^([0-9]{1,2})\/([0-9]{1,2})(?:[ ]*[-~〜][ ]*([0-9]{1,2})\/([0-9]{1,2}))?[ ]+(.+)$/);if(!m)return;const s=y+'-'+z(m[1])+'-'+z(m[2]);p.tasks.push({n:m[5],s:s,e:m[3]?y+'-'+z(m[3])+'-'+z(m[4]):s,done:0})});st.tab='gantt'});
+ const g=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>gps((pos,err)=>{if(!pos){$('#gm').innerHTML='<small>'+err+'</small>';return}fn(pos)})};
+ g('#g1',pos=>{$('#gm').innerHTML='<div>現在地 '+pos.la.toFixed(5)+', '+pos.lo.toFixed(5)+(p.loc?'<small>現場まで約'+dist(pos,p.loc).toFixed(2)+'km</small>':'<small>現場位置が未登録です</small>')+'</div>'});
+ g('#g2',pos=>{p.loc=pos;save();render()});
+ g('#g3',pos=>{p.reports.unshift({d:today(),t:'📍 現場に到着 '+pos.la.toFixed(5)+', '+pos.lo.toFixed(5)});save();st.tab='rep';render()});
+}
+document.addEventListener('click',ev=>{const p=S.find(x=>x.id===st.pid);if(!p)return;const el=ev.target.closest('[data-pd],[data-md],[data-bd],[data-vo],[data-vd],[data-gd]');if(!el)return;if(el.dataset.vo){const v=p.visits.find(x=>x.id==el.dataset.vo);if(v){v.out=new Date().toISOString();stamp(p,v,'out')}}if(el.dataset.vd)p.visits=p.visits.filter(x=>x.id!=el.dataset.vd);if(el.dataset.gd!==undefined)p.groups.splice(+el.dataset.gd,1);const m={pd:'photos',md:'money',bd:'members'};for(const k in m)if(el.dataset[k]!==undefined)p[m[k]].splice(+el.dataset[k],1);save();render()});
+document.addEventListener("click",e=>{
+ const g=k=>e.target.closest("["+k+"]");let el;
+ if(el=g("data-f")){st.f=el.dataset.f;render()}
+ else if(el=g("data-p")){st.pid=+el.dataset.p;st.tab="gantt";render()}
+ else if(el=g("data-tab")){st.tab=el.dataset.tab;render()}
+ else if(el=g("data-t")){st.t=el.dataset.t;st.pid=null;render()}
+ else{const p=S.find(x=>x.id===st.pid);if(!p)return;
+  if(el=g("data-done")){p.tasks[+el.dataset.done].done^=1;save();render()}
+  else if(el=g("data-del")){p.tasks.splice(+el.dataset.del,1);save();render()}
+  else if(el=g("data-rd")){p.reports.splice(+el.dataset.rd,1);save();render()}
+  else if(el=g("data-up")){const d=p.docs.find(x=>x.f===el.dataset.up);d.c++;save();render()}}
+});
+render();
+</script>
+<script>
+if(typeof CLOUD!=='undefined'&&CLOUD){(function(){
+firebase.initializeApp(window.FBCONFIG);
+const fs=firebase.firestore(),au=firebase.auth();
+const ready=new Promise(r=>{au.onAuthStateChanged(x=>{if(x)r(x);else au.signInAnonymously().catch(()=>r(null))})});
+window.claude={use:async n=>{await ready;if(n==='db')return fs;if(n==='user')return{id:async()=>au.currentUser.uid};return null}};
+const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);
+const K={p:{},v:{},f:{}};let RP={},RV=[],RF={};
+function merge(){
+ const old={};S.forEach(p=>old[p.id]=p);
+ S=Object.keys(RP).map(id=>{const q=RP[id];K.p[id]=cj(q);return Object.assign({photos:[],tasks:[],docs:[],reports:[]},old[q.id]?{photos:old[q.id].photos||[]}:{},q,{money:(RF[id]&&RF[id].money)||[],visits:RV.filter(v=>v.pid==q.id)})});
+ RV.forEach(v=>{K.v[v.id]=cj(v)});Object.keys(RF).forEach(id=>{K.f[id]=cj(RF[id])});
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+ render();
+}
+ready.then(x=>{
+ fs.collection('projects').onSnapshot(s=>{RP={};s.docs.forEach(d=>RP[d.id]=d.data());merge()},()=>{});
+ fs.collection('visits').onSnapshot(s=>{RV=s.docs.map(d=>d.data());merge()},()=>{});
+ fs.collection('finance').onSnapshot(s=>{RF={};s.docs.forEach(d=>RF[d.id]=d.data());merge()},()=>{});
+ const b=document.createElement('button');const adm=x&&!x.isAnonymous;
+ b.textContent=adm?'管理者✓':'管理者ログイン';
+ b.style.cssText='position:fixed;right:10px;bottom:80px;z-index:20;border:0;border-radius:16px;padding:8px 12px;background:#1d6b53;color:#fff;font-size:12px;opacity:.9';
+ b.onclick=()=>{if(adm){au.signOut().then(()=>location.reload());return}au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>alert('ログインできませんでした: '+e.message))};
+ document.body.appendChild(b);
+});
+window.sync=function(){
+ const wp={},wv={},wf={};
+ S.forEach(p=>{const q=JSON.parse(JSON.stringify(p));delete q.photos;const vs=q.visits||[];delete q.visits;wf[p.id]={id:p.id,money:q.money||[]};delete q.money;wp[p.id]=q;vs.forEach(v=>{wv[v.id]=Object.assign({pid:p.id},v)})});
+ const run=(col,want,k)=>{for(const id in want){const c=cj(want[id]);if(K[k][id]!==c){K[k][id]=c;fs.collection(col).doc(String(id)).set(JSON.parse(c)).catch(()=>{})}}for(const id in K[k])if(!(id in want)){delete K[k][id];fs.collection(col).doc(String(id)).delete().catch(()=>{})}};
+ run('projects',wp,'p');run('visits',wv,'v');run('finance',wf,'f');
+};
+})()}
+</script>
+</body></html>
