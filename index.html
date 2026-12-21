@@ -772,7 +772,7 @@ else{
 })()}
 </script>
 <script>
-const CATS=[['電気工事','#2f8f6b'],['器具取付','#3b82c4'],['配線・配管','#f08a24'],['検査・確認','#d9534f'],['打合せ','#8e5bc4'],['資材搬入','#8b6b4a'],['点検・修理','#1fb5c8'],['引渡し','#e0609a'],['休み','#6b7280'],['その他','#c9a400'],['応援','#0f766e'],['開口','#b45309'],['仕上げ','#a21caf'],['エアコン','#0284c7'],['エアコン清掃','#65a30d']];
+const CATS=[['電気工事','#2f8f6b'],['器具取付','#3b82c4'],['配線・配管','#f08a24'],['検査・確認','#d9534f'],['打合せ','#8e5bc4'],['資材搬入','#8b6b4a'],['点検・修理','#1fb5c8'],['引渡し','#e0609a'],['休み','#6b7280'],['その他','#c9a400'],['応援','#0f766e'],['開口','#b45309'],['仕上げ','#a21caf'],['エアコン','#0284c7'],['エアコン清掃','#65a30d'],['据え付け','#be123c']];
 let EV=[];try{EV=JSON.parse(localStorage.getItem('genba-ev'))||[]}catch(e){}
 const saveEv=()=>{try{localStorage.setItem('genba-ev',JSON.stringify(EV))}catch(e){}};
 let EVW=()=>{},EVD=()=>{};
@@ -881,7 +881,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.textContent='ver 12/21-AS';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.textContent='ver 12/21-AT';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
