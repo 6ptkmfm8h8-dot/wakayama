@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>若山電設施工管理</title>
+<html lang="ja"><head><meta charset="utf-8"><title>電気管理アプリ</title>
 <meta name="claude:search" content="アンドパッド風の現場管理アプリ。案件一覧、工程表(バーチャート)、資料フォルダ、現場報告を管理できる。スマホ向けのシンプルな建設現場管理ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><style>
@@ -479,7 +479,7 @@ function render(){
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.t&&!st.pid));
  const h=$("#hd"),a=$("#app");
  if(st.pid){const p=S.find(x=>x.id===st.pid);return detail(p,h,a)}
- if(st.t==="list"){h.innerHTML='<span class="logo">若</span><span class="bt"><b>若山電設施工管理</b><small>WAKAYAMA DENSETSU</small></span>';
+ if(st.t==="list"){h.innerHTML='<span class="logo">若</span><span class="bt"><b>電気管理アプリ</b><small>WAKAYAMA DENSETSU</small></span>';
   a.innerHTML=listHTML();listInit();
  }else if(st.t==='cal'){calView(h,a)}else if(st.t==='att'){attView(h,a)}else if(st.t==='map'){mapView(h,a)}else if(st.t==="today"){h.innerHTML="今日の予定 "+today();
   const items=[];S.forEach(p=>p.tasks.forEach(t=>{if(!t.done&&t.s<=today()&&t.e>=today())items.push([p,t])}));
@@ -757,7 +757,7 @@ function showGate(pre,note){
  const o=document.createElement('div');
  o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(160deg,#2f8f6b,#1d6b53);display:flex;align-items:center;justify-content:center;padding:24px';
  const is='width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:10px;margin:4px 0 12px';
- o.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;padding:22px;width:100%;max-width:340px"><h2 style="margin:0 0 4px;color:#1d6b53">若山電設施工管理</h2><div style="font-size:13px;color:#666;margin-bottom:14px">'+note+'</div><label style="font-size:13px">パスワード</label><input id="gpw" type="password" style="'+is+'"><label style="font-size:13px">お名前(例: 山田太郎)</label><input id="gnm" style="'+is+'"><div id="gerr" style="color:#d33;font-size:13px;min-height:18px"></div><button id="gok" style="width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:#2f8f6b;color:#fff">はじめる</button></div>';
+ o.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;padding:22px;width:100%;max-width:340px"><h2 style="margin:0 0 4px;color:#1d6b53">電気管理アプリ</h2><div style="font-size:13px;color:#666;margin-bottom:14px">'+note+'</div><label style="font-size:13px">パスワード</label><input id="gpw" type="password" style="'+is+'"><label style="font-size:13px">お名前(例: 山田太郎)</label><input id="gnm" style="'+is+'"><div id="gerr" style="color:#d33;font-size:13px;min-height:18px"></div><button id="gok" style="width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:#2f8f6b;color:#fff">はじめる</button></div>';
  document.body.appendChild(o);
  o.querySelector('#gnm').value=pre||'';
  const err=t=>{o.querySelector('#gerr').textContent=t},btn=o.querySelector('#gok');
@@ -1137,7 +1137,7 @@ async function doBackup(){
 }
 function askRestore(txt){
  let o;try{o=JSON.parse(txt)}catch(e){msg('このファイルは読み込めません');return}
- if(!o||o.app!=='wakayama'||!o.cols){msg('若山電設アプリのバックアップではありません');return}
+ if(!o||o.app!=='wakayama'||!o.cols){msg('電気管理アプリのバックアップではありません');return}
  const n=Object.keys(o.cols).map(k=>k+' '+o.cols[k].length+'件').join('・');
  const w=document.createElement('div');w.id='rsm';w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px';
  w.innerHTML='<div style="background:#fff;color:#222;border-radius:18px;padding:24px 20px;width:100%;max-width:340px;text-align:center"><div style="font-size:34px">♻️</div><div style="font-size:18px;font-weight:800;margin:6px 0">バックアップから戻しますか?</div><div style="font-size:13px;color:#666;margin-bottom:6px">'+(o.t||'').slice(0,10)+' の保存<br>'+n+'</div><div style="font-size:13px;color:#d33;margin-bottom:16px">同じ番号のデータは上書きされます。</div><div style="display:flex;gap:10px"><button type="button" id="rsn" style="flex:1;padding:14px;border-radius:12px;border:1px solid #ccc;background:#fff;color:#222;font-size:16px">やめる</button><button type="button" id="rsy" style="flex:1;padding:14px;border-radius:12px;border:0;background:#2f8f6b;color:#fff;font-size:16px;font-weight:800">戻す</button></div></div>';
