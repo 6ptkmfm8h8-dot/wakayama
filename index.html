@@ -549,32 +549,23 @@ const otm=v=>{if(!v.out||!v.in)return{e:0,o:0};const i=new Date(v.in),o=new Date
 const ADM=()=>!(typeof CLOUD!=='undefined'&&CLOUD)||!!window.ISADM;
 const canV=v=>!(typeof CLOUD!=='undefined'&&CLOUD)||!!window.ISADM||(!!v.uid&&v.uid===window.MYUID);
 let DB=null,ME=null,LOCS=[],WID=null,LAST=0,SUB=false;
-function stamp(p,v,k){if(k==='out'){if(WID!=null){try{navigator.geolocation.clearWatch(WID)}catch(e){}WID=null}mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).delete().catch(()=>{})})}gps(pos=>{if(!pos)return;v[k==='in'?'il':'ol']=pos;save();if(k==='out')return;mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).set({n:v.n,pn:p.name,sla:p.loc?p.loc.la:null,slo:p.loc?p.loc.lo:null,la:pos.la,lo:pos.lo,t:new Date().toISOString(),out:k==='out'}).catch(()=>{});if(k==='in')startShare(v.n,p)})})}
+function stamp(p,v,k){if(k==='out'){if(WID!=null){try{navigator.geolocation.clearWatch(WID)}catch(e){}WID=null}mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).delete().catch(()=>{})})}gps(pos=>{if(!pos)return;v[k==='in'?'il':'ol']=pos;save();if(k==='out')return;mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).set({n:v.n,pn:p.name,sla:p.loc?p.loc.la:null,slo:p.loc?p.loc.lo:null,la:pos.la,lo:pos.lo,t:new Date().toISOString(),out:k==='out'}).catch(()=>{})})})}
 async function mapInit(){if(SUB)return;SUB=true;try{const u=await claude.use('user'),d=await claude.use('db');if(!d||!u){SUB=false;return}DB=d;ME=await u.id();d.collection('locs').onSnapshot(s=>{LOCS=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(st.t==='map'&&!st.pid)mapDraw()},()=>{})}catch(e){SUB=false}}
 function mapView(h,a){
  h.innerHTML='🗺 メンバーの現在地';
- const nm=MYN()||(function(){try{return localStorage.getItem('genba-me')||''}catch(e){return ''}})()||'自分';
+ let nm='';try{nm=localStorage.getItem('genba-me')||''}catch(e){}
  const op=S.find(p=>(p.visits||[]).some(v=>!v.out))||S[0];
- a.innerHTML=`<div class='sec' style='padding-top:12px'><div class='row' style='display:block'><b>📍 自分の位置を共有</b> <small>(${esc(nm)} さん)</small><label>今日の現場</label><select id='msite'>${S.filter(p=>p.id!=='etc0').map(p=>`<option value='${esc(p.id)}' ${op&&p.id===op.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class='btn p' style='margin-top:8px;width:100%' id='mshare'>${WID!=null?'⏹ 共有を止める':'📡 位置の共有をはじめる'}</button><small id='mst'>${WID!=null?'共有中(画面を開いている間、約30秒ごとに更新)':''}</small><small>共有すると、メンバー全員に自分の位置が見えます(アプリを開いている間だけ)。</small></div><div id='mapbox'></div><div id='sitel'></div></div>`;
- $('#mshare').onclick=mapShare;mapInit();mapDraw();siteList();
-}
-function startShare(nm,p){
- if(WID!=null||!DB||!navigator.geolocation||!ME)return false;
- try{localStorage.setItem('genba-me',nm)}catch(e){}
- WID=navigator.geolocation.watchPosition(q=>{const now=Date.now();if(now-LAST<30000)return;LAST=now;DB.doc('locs/'+ME).set({n:nm,pn:p?p.name:'',sla:p&&p.loc?p.loc.la:null,slo:p&&p.loc?p.loc.lo:null,la:q.coords.latitude,lo:q.coords.longitude,t:new Date().toISOString()}).catch(()=>{})},()=>{const m=$('#mst');if(m)m.textContent='位置情報が許可されていません'},{enableHighAccuracy:true});
- return true;
+ a.innerHTML=`<div class='sec' style='padding-top:12px'><div class='row' style='display:block'><b>自分の位置を共有</b><label>名前</label><input id='mnm' value='${esc(nm)}'><label>今日の現場</label><select id='msite'>${S.filter(p=>p.id!=='etc0').map(p=>`<option value='${esc(p.id)}' ${op&&p.id===op.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class='btn p' style='margin-top:8px;width:100%' id='mshare'>${WID!=null?'⏹ 共有を止める':'📡 位置の共有をはじめる'}</button><small id='mst'>${WID!=null?'共有中(画面を開いている間、約30秒ごとに更新)':''}</small><small>共有中は位置が管理者に見えます。従業員の方にはあらかじめ周知してください。</small></div><div id='mapbox'></div></div>`;
+ $('#mshare').onclick=mapShare;mapInit();mapDraw();
 }
 function mapShare(){
- if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null;if(DB&&ME)DB.doc('locs/'+ME).delete().catch(()=>{});mapView($('#hd'),$('#app'));return}
+ if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null;mapView($('#hd'),$('#app'));return}
  if(!DB||!navigator.geolocation){$('#mst').textContent='共有機能が使えません(ログインとアクセス権が必要です)';return}
- const nm=MYN()||(function(){try{return localStorage.getItem('genba-me')||''}catch(e){return ''}})()||'自分';
- startShare(nm,S.find(x=>x.id==$('#msite').value));
+ const nm=$('#mnm').value.trim();if(!nm){$('#mst').textContent='名前を入れてください';return}
+ try{localStorage.setItem('genba-me',nm)}catch(e){}
+ const p=S.find(x=>x.id==$('#msite').value);
+ WID=navigator.geolocation.watchPosition(q=>{const now=Date.now();if(now-LAST<30000)return;LAST=now;DB.doc('locs/'+ME).set({n:nm,pn:p?p.name:'',sla:p&&p.loc?p.loc.la:null,slo:p&&p.loc?p.loc.lo:null,la:q.coords.latitude,lo:q.coords.longitude,t:new Date().toISOString()}).catch(()=>{})},()=>{const m=$('#mst');if(m)m.textContent='位置情報が許可されていません'},{enableHighAccuracy:true});
  mapView($('#hd'),$('#app'));
-}
-function siteList(){
- const b=$('#sitel');if(!b)return;
- const L=S.filter(p=>p.id!=='etc0'&&p.status!=='完了'&&(p.addr||p.loc));
- b.innerHTML=L.length?`<h3 style='margin:14px 0 6px'>📍 現場の場所(押すと地図)</h3>`+L.map(p=>{const q=p.loc?p.loc.la+','+p.loc.lo:encodeURIComponent(p.addr);return `<a class='row' target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps/search/?api=1&query=${q}' style='text-decoration:none;color:inherit'><div><b>${esc(p.name)}</b><small>${esc(p.addr||'(住所未入力・位置登録あり)')}</small></div><span style='color:var(--ac)'>地図 ›</span></a>`}).join(''):'';
 }
 function loadLF(){return window.L?Promise.resolve():new Promise((ok,ng)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);const c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';c.onload=ok;c.onerror=ng;document.head.appendChild(c)})}
 function mapDraw(){mapDraw0();if(!window.L){if(!window.LASTW||window.LFT)return;window.LFT=1;loadLF().then(()=>{window.LFT=0;if(st.t==='map'&&!st.pid)mapDraw()}).catch(()=>{window.LFT=0});return}const box=$('#mapbox'),W=window.LASTW,sv=box&&box.querySelector('svg');if(!window.L||!sv||!W)return;const d=document.createElement('div');d.style.cssText='height:320px;border-radius:8px';sv.replaceWith(d);const m=L.map(d);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);const b=[];W.forEach(w=>{b.push([w.la,w.lo]);L.circleMarker([w.la,w.lo],{radius:9,color:w.c,fillColor:w.c,fillOpacity:.9}).bindTooltip(w.n,{permanent:true,direction:'top'}).addTo(m);if(w.sla!=null){b.push([w.sla,w.slo]);L.marker([w.sla,w.slo]).bindTooltip(w.pn).addTo(m)}});m.fitBounds(b,{padding:[30,30],maxZoom:17})}
@@ -588,7 +579,7 @@ function mapDraw0(){
  const X=lo=>20+(lo-lo0)/so*300,Y=la=>280-(la-la0)/sa*260;
  let g='';W.forEach(w=>{if(w.sla!=null)g+=`<line x1='${X(w.lo)}' y1='${Y(w.la)}' x2='${X(w.slo)}' y2='${Y(w.sla)}' stroke='#999' stroke-dasharray='4'/><rect x='${X(w.slo)-6}' y='${Y(w.sla)-6}' width='12' height='12' fill='#4a8fd9'/><text x='${X(w.slo)+9}' y='${Y(w.sla)+4}' font-size='10' fill='currentColor'>${esc(w.pn)}</text>`;g+=`<circle cx='${X(w.lo)}' cy='${Y(w.la)}' r='7' fill='${w.c}'/><text x='${X(w.lo)+10}' y='${Y(w.la)-8}' font-size='11' font-weight='700' fill='currentColor'>${esc(w.n)}</text>`});
  window.LASTW=W;const bad=W.some(w=>w.far&&!w.stale);
- box.innerHTML=`${ADA}${bad?"<div class='row' style='color:#d33'><b>⚠ 現場から離れている人がいます</b></div>":''}<div class='row' style='display:block'><svg viewBox='0 0 340 300' style='width:100%;background:var(--bg);border-radius:8px'>${g}</svg><small>●緡=現場内 ●赤=現場から300m以上 ●灰=更新なし/現場位置未登録 ■=現場</small></div>${W.map(w=>`<div class='row'><div>${esc(w.n)}<span class='badge' style='background:${w.c}'>${w.stale?'更新なし':w.km==null?'現場位置未登録':w.far?'離れています':'現場にいます'}</span><small>${esc(w.pn||'現場未選択')}${w.km==null?'':'・現場まで'+(w.km*1000).toFixed(0)+'m'}・${hm(w.t)}更新</small></div><a class='btn' target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps/search/?api=1&query=${w.la},${w.lo}'>この人の場所</a>${window.ISADM?`<button class='btn' data-ld='${esc(w.id)}'>🗑削除</button>`:''}</div>`).join('')}`;
+ box.innerHTML=`${ADA}${bad?"<div class='row' style='color:#d33'><b>⚠ 現場から離れている人がいます</b></div>":''}<div class='row' style='display:block'><svg viewBox='0 0 340 300' style='width:100%;background:var(--bg);border-radius:8px'>${g}</svg><small>●緡=現場内 ●赤=現場から300m以上 ●灰=更新なし/現場位置未登録 ■=現場</small></div>${W.map(w=>`<div class='row'><div>${esc(w.n)}<span class='badge' style='background:${w.c}'>${w.stale?'更新なし':w.km==null?'現場位置未登録':w.far?'離れています':'現場にいます'}</span><small>${esc(w.pn||'現場未選択')}${w.km==null?'':'・現場まで'+(w.km*1000).toFixed(0)+'m'}・${hm(w.t)}更新</small></div><a class='btn' target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps/search/?api=1&query=${w.la},${w.lo}'>地図</a>${window.ISADM?`<button class='btn' data-ld='${esc(w.id)}'>🗑削除</button>`:''}</div>`).join('')}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ld],[data-lda]');if(!b||!DB)return;
  if(b.dataset.lda){if(!b.dataset.s){b.dataset.s=1;b.textContent='もう一度押すと全員分を削除します';return}LOCS.forEach(d=>DB.doc('locs/'+d.id).delete().catch(()=>{}));return}
@@ -743,7 +734,7 @@ function adminBanner(){
  if(!window.ISADM){if(b0)b0.remove();return}
  const t=[];
  S.forEach(p=>(p.visits||[]).forEach(v=>{if(!v.out&&Date.now()-new Date(v.in)>12*36e5)t.push(esc(v.n)+'さん('+esc(p.name)+')が12時間以上入場中のままです')}));
- (typeof LOCS!=='undefined'?LOCS:[]).forEach(d=>{if(d.out||d.sla==null)return;if(!(window.ISADM||d.id===ME))return;if((Date.now()-new Date(d.t))/6e4>10)return;const km=dist({la:+d.la,lo:+d.lo},{la:+d.sla,lo:+d.slo});if(km>FAR)t.push(esc(d.n)+'さんが入場中のまま現場から約'+(km*1000).toFixed(0)+'m離れています')});
+ (typeof LOCS!=='undefined'?LOCS:[]).forEach(d=>{if(d.out||d.sla==null)return;if((Date.now()-new Date(d.t))/6e4>10)return;const km=dist({la:+d.la,lo:+d.lo},{la:+d.sla,lo:+d.slo});if(km>FAR)t.push(esc(d.n)+'さんが入場中のまま現場から約'+(km*1000).toFixed(0)+'m離れています')});
  if(!t.length){if(b0)b0.remove();return}
  const b=bx('awa','bottom:130px;background:#b45309');b.innerHTML=t.map(x=>'⚠ '+x).join('<br>');
 }
@@ -906,7 +897,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.textContent='ver 12/21-BA';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.textContent='ver 12/21-BB';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
