@@ -802,7 +802,7 @@ function openPick(id,k){
 }
 const cfOn=k=>!(st.cf&&st.cf.length)||st.cf.includes(k);
 const fev=d=>evOn(d).filter(e=>cfOn(e.c));
-const ftk=d=>cfOn('t')?tkOn(d):[];
+const ftk=d=>[];
 const tkOn=d=>{const o=[];S.forEach((p,i)=>(p.tasks||[]).forEach(t=>{if(t.s<=d&&t.e>=d)o.push({p:p,t:t,i:i})}));return o};
 function calView(h,a){
  h.innerHTML='📆 カレンダー';
@@ -821,7 +821,7 @@ function calView(h,a){
  const dh=['日','月','火','水','木','金','土'].map((w,i)=>`<div style='text-align:center;font-size:12px;font-weight:700;color:${i==0?'#d9534f':i==6?'#3b82c4':'var(--sub)'}'>${w}</div>`).join('');
  const on=k=>st.cf&&st.cf.includes(k),all=!(st.cf&&st.cf.length);
  const chip=(k,lab,col)=>`<button type='button' data-cf='${k}' style='border:2px solid ${col};background:${on(k)?col:'var(--card)'};color:${on(k)?'#fff':'var(--tx)'};border-radius:16px;padding:5px 10px;margin:3px 4px 3px 0;font-size:12px'>${lab}</button>`;
- const lg=`<button type='button' data-cf='all' style='border:2px solid var(--ac);background:${all?'var(--ac)':'var(--card)'};color:${all?'#fff':'var(--tx)'};border-radius:16px;padding:5px 10px;margin:3px 4px 3px 0;font-size:12px'>すべて</button>`+CATS.map((c,i)=>chip(i,c[0],c[1])).join('')+chip('t','案件の工程','#555');
+ const lg=`<button type='button' data-cf='all' style='border:2px solid var(--ac);background:${all?'var(--ac)':'var(--card)'};color:${all?'#fff':'var(--tx)'};border-radius:16px;padding:5px 10px;margin:3px 4px 3px 0;font-size:12px'>すべて</button>`+CATS.map((c,i)=>chip(i,c[0],c[1])).join('');
  const D=new Date(st.cd+'T00:00:00'),ev=fev(st.cd),tk=ftk(st.cd),vs=[];
  S.forEach(p=>(p.visits||[]).forEach(v=>{if(v.in&&ld(v.in)===st.cd)vs.push({p:p,v:v})}));
  const sw=CATS.map((c,i)=>`<button type='button' data-cc='${i}' style='width:34px;height:34px;border-radius:50%;border:3px solid ${i==st.cc?'var(--tx)':'transparent'};background:${c[1]};margin:3px;padding:0' title='${c[0]}'></button>`).join('');
@@ -833,7 +833,7 @@ function calView(h,a){
   +(ev.map(e=>`<div class='row' style='display:block'><div style='display:flex;justify-content:space-between;gap:8px;align-items:center'><div><span style='display:inline-block;width:12px;height:12px;border-radius:3px;background:${CATS[e.c]?CATS[e.c][1]:'#999'};margin-right:6px'></span><b>${e.ts?`<span style='color:var(--ac)'>${tm(e)}</span> `:''}${esc(e.t)}</b><small>${CATS[e.c]?CATS[e.c][0]:''}${e.pid?'・'+esc((S.find(p=>p.id==e.pid)||{name:''}).name):''}${e.e&&e.e!==e.d?'・'+e.d.slice(5).replace('-','/')+'〜'+e.e.slice(5).replace('-','/'):''}${e.n?'<br>'+esc(e.n):''}</small></div><button class='x' data-evd='${esc(e.id)}'>🗑</button></div>${slots(e)}</div>`).join('')||"<div class='row'><small>この日の予定はありません</small></div>")+memHtml
   +'';
  const fm=`<form id='fev' style='margin-top:14px'><b>＋ この日に予定を入れる</b><div style='margin:6px 0 2px;font-size:12px;color:var(--sub)'>種類(色)を選んでください:<b id='ccn' style='color:var(--tx)'> ${CATS[st.cc][0]}</b></div><div>${sw}</div><label>タイトル(空なら種類の名前になります)</label><input name='t' placeholder='例: ○○邸 配線' style='font-size:16px'><label>日時</label><div class='dtc'><div class='tps'><button type='button' class='chip on' data-tp=''>終日</button><button type='button' class='chip' data-tp='08:00|12:00'>午前</button><button type='button' class='chip' data-tp='13:00|17:00'>午後</button><button type='button' class='chip' data-tp='08:00|17:00'>8〜17時</button><button type='button' class='chip' data-tp='17:00|20:00'>夜</button></div><div class='dtr'><span>🕘</span><input type='time' name='ts'><i>〜</i><input type='time' name='te'></div><div class='dtr'><span>📅</span><input type='date' name='d' value='${st.cd}'><i>〜</i><input type='date' name='e' value='${st.cd}'></div></div><label>現場(なくてもOK)</label><select name='pid' style='font-size:16px'><option value=''>指定しない</option>${S.map(p=>`<option value='${esc(p.id)}'>${esc(p.name)}</option>`).join('')}</select><label>メモ</label><textarea name='n' rows='2' style='font-size:16px'></textarea><button class='btn p' style='margin-top:8px;width:100%'>予定を追加</button></form>`;
- a.innerHTML=`<div class='sec' style='padding-top:10px'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><button class='x' data-cm='-1' style='font-size:18px;padding:8px 14px'>‹</button><div style='text-align:center'><b style='font-size:20px'>${Y}年${M}月</b><br><button class='x' data-cm='0' style='font-size:12px'>今日へ</button></div><button class='x' data-cm='1' style='font-size:18px;padding:8px 14px'>›</button></div><div style='display:grid;grid-template-columns:repeat(7,1fr);gap:3px'>${dh}${cells}</div><div style='margin:10px 0'>${lg}<div style='font-size:11px;color:var(--sub)'>色のボタンを押すと、その種類だけに絞れます(複数OK・もう一度押すと外れます)<br>塗りつぶし=予定 / 左に線=案件の工程(案件ごとに色が変わります)</div></div>${day}${fm}</div>`;
+ a.innerHTML=`<div class='sec' style='padding-top:10px'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><button class='x' data-cm='-1' style='font-size:18px;padding:8px 14px'>‹</button><div style='text-align:center'><b style='font-size:20px'>${Y}年${M}月</b><br><button class='x' data-cm='0' style='font-size:12px'>今日へ</button></div><button class='x' data-cm='1' style='font-size:18px;padding:8px 14px'>›</button></div><div style='display:grid;grid-template-columns:repeat(7,1fr);gap:3px'>${dh}${cells}</div><div style='margin:10px 0'>${lg}<div style='font-size:11px;color:var(--sub)'>色のボタンを押すと、その種類だけに絞れます(複数OK・もう一度押すと外れます)</div></div>${day}${fm}</div>`;
 }
 document.addEventListener('click',e=>{
  const pk=e.target.closest('[data-pk]'),px=e.target.closest('[data-pkx]'),sl=e.target.closest('[data-sl]');
@@ -881,7 +881,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.textContent='ver 12/21-AR';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.textContent='ver 12/21-AS';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
