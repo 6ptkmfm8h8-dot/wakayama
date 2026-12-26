@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>電気管理アプリ</title>
+<html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-64FnCdIEddcGvPTKSHwT8vYn0jt7F4+y0WxiA5KHQ0I=' 'sha256-daKrPR+z5LcaRSh/CuVlEwTyz1mjpKFc0XgI1a1G80o=' 'sha256-0zXtmfJkVeeLJGArinrC/ew2d270gpfcJ8T1k0pk32M=' 'sha256-SYFUAWmFn+4IvSbE+if7WbIZfr2CyjHZVcsmHEiZSss=' 'sha256-G9KhSbDUbufc0KrefiTnHT7TcoM35qSU0Qp2HoIxD+g=' 'sha256-J6auzscErCK/GvL/UPcB2eWwWBkP3ksYeNeO0JeYbSo=' 'sha256-nSDPvcIb5WfvzkRyhNMgYvLAok8phNsCjmocVcVz9vg=' 'sha256-PgsukoUcc6G2ylbcrvHrSdC+B68ExaNmOSZ7tZv7hmQ=' 'sha256-W6U1i/CcI6Chl4zyOyZDudlRdSIQfyZAypNTbwcS5No=' 'sha256-mjVmVieUQzGmScaqfvXUTh5FM4PvKpZ62uoJKINupvg=' 'sha256-eMlWXDVofidEpKtSMS/sJRd3yuXpN8llqFymIphl6b0=' 'sha256-Gi7M6WfqvGCxFAs/DQgsS+tsII2pRuEGnPPjNunPR4A=' 'sha256-XM9XMxH2zC+5wybZ5AOjtneENLeH5FNQ7kROMw+V/E8=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/pdf.js/ https://cdnjs.cloudflare.com/ajax/libs/leaflet/; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/leaflet/; img-src 'self' data: blob: https://tile.openstreetmap.org https://cdnjs.cloudflare.com/ajax/libs/leaflet/; font-src 'self' data:; connect-src 'self' blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com https://wakayama-2de6b.firebaseapp.com; frame-src https://wakayama-2de6b.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"><meta name="robots" content="noindex,nofollow"><title>電気管理アプリ</title>
 <meta name="claude:search" content="アンドパッド風の現場管理アプリ。案件一覧、工程表(バーチャート)、資料フォルダ、現場報告を管理できる。スマホ向けのシンプルな建設現場管理ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><style>
@@ -344,7 +344,7 @@ button[id*=adm]{font-size:11px}
 <script>
 const KEY="genba-v1";
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const D=n=>new Date(Date.now()+n*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const seed=()=>[
 {id:1,name:"サンプルA邸新築工事",addr:"大分県〇〇市1-2-3",status:"進行中",start:D(-100),end:D(1),
 tasks:[{n:"基礎工事",s:D(-95),e:D(-80),done:1},{n:"上棟",s:D(-70),e:D(-65),done:1},{n:"電気設備器具取付工事",s:D(-12),e:D(-3),done:1},{n:"美装工事",s:D(-4),e:D(-1),done:0},{n:"完工確認",s:D(1),e:D(1),done:0},{n:"引渡し",s:D(6),e:D(6),done:0}],
@@ -354,10 +354,43 @@ reports:[{d:D(-1),t:"美装工事 開始。養生確認済み。"}]},
 {id:3,name:"サンプルC会 総会会場",addr:"大分市△△9-20",status:"契約前",start:D(30),end:D(60),tasks:[],docs:[],reports:[]}];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const CLOUD=!!(window.FBCONFIG&&window.FBCONFIG.apiKey&&window.firebase);
-if(!S||!S.length)S=CLOUD?[]:seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD&&window.sync)window.sync()};
+/* 公開版では、現場や勤怠の写しを端末に二重に残さない(昔この端末だけに入れた写真は別に取っておく) */
+let OLDPH={};
+if(CLOUD){try{OLDPH=JSON.parse(localStorage.getItem('wk-oldph')||'{}')||{}}catch(e){}
+ if(Array.isArray(S)){let n=0;S.forEach(p=>{if(p&&p.photos&&p.photos.length&&!OLDPH[p.id]){OLDPH[p.id]=p.photos;n++}});try{if(n){localStorage.removeItem(KEY);try{localStorage.setItem('wk-oldph',JSON.stringify(OLDPH))}catch(e){localStorage.setItem(KEY,JSON.stringify(S));throw e}}localStorage.removeItem(KEY)}catch(e){}}
+ try{localStorage.removeItem('genba-ev')}catch(e){}S=[]}
+if(!Array.isArray(S)||!S.length)S=CLOUD?[]:seed();
+const save=()=>{stDone();if(CLOUD){oldPh();if(window.sync)window.sync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const oldPh=()=>{let c=0;S.forEach(p=>{const n=(p.photos||[]).length,o=(OLDPH[p.id]||[]).length;if(n||o){if(n)OLDPH[p.id]=p.photos;else delete OLDPH[p.id];c=1}});if(c)try{localStorage.setItem('wk-oldph',JSON.stringify(OLDPH))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c]));
+/* ---- 受け取ったデータの検査(おかしな値は画面に出す前に落とす) ---- */
+const sx=(v,n)=>v==null||typeof v==='object'?'':String(v).slice(0,n);
+const dx=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?String(v):'';
+const tx=v=>/^\d{2}:\d{2}$/.test(v||'')?String(v):'';
+const ix=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v)&&!isNaN(new Date(v))?v:null;
+const lx=v=>v&&typeof v==='object'&&isFinite(v.la)&&isFinite(v.lo)&&v.la!==null&&v.lo!==null?{la:+v.la,lo:+v.lo}:null;
+const ax=(v,f)=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>Object.assign({},x,f(x))):[];
+function cleanP(q,id){
+ if(!q||typeof q!=='object'||!okId(q.id)||String(q.id)!==String(id))return null;const o=Object.assign({},q);
+ if(o.id!=='etc0'){o.id=+o.id;if(!isFinite(o.id))return null}
+ o.name=sx(q.name,200);o.addr=sx(q.addr,200);o.status=sx(q.status,20);o.start=dx(q.start);o.end=dx(q.end);
+ if('doneAt' in o&&!dx(o.doneAt))delete o.doneAt;if('arc' in o){if(o.arc)o.arc=1;else delete o.arc}
+ o.tasks=ax(q.tasks,t=>({n:sx(t.n,200),s:dx(t.s),e:dx(t.e),st:tx(t.st),et:tx(t.et),done:t.done?1:0,col:sx(t.col,20)}));
+ o.docs=ax(q.docs,t=>({f:sx(t.f,60),c:+t.c||0}));o.reports=ax(q.reports,t=>({d:dx(t.d),t:sx(t.t,5000)}));
+ o.members=ax(q.members,t=>({n:sx(t.n,60),r:sx(t.r,60),t:sx(t.t,30)}));o.groups=ax(q.groups,t=>({name:sx(t.name,60),leader:sx(t.leader,60),work:sx(t.work,200)}));
+ o.chat=ax(q.chat,t=>({w:sx(t.w,60),t:sx(t.t,3000),d:dx(t.d)}));
+ if('loc' in o){const l=lx(o.loc);if(l)o.loc=l;else delete o.loc}
+ delete o.photos;delete o.visits;delete o.money;return o}
+function cleanV(q){
+ if(!q||typeof q!=='object'||!okId(q.id)||!okId(q.pid)||!ix(q.in))return null;const o=Object.assign({},q,{pid:q.pid==='etc0'||!isFinite(q.pid)?q.pid:+q.pid,n:sx(q.n,60),g:sx(q.g,60),out:ix(q.out),uid:sx(q.uid,128)});
+ ['il','ol'].forEach(k=>{if(k in o){const l=lx(o[k]);if(l)o[k]=l;else delete o[k]}});if('site' in o)o.site=sx(o.site,60);if('memo' in o)o.memo=sx(o.memo,300);return o}
+function cleanE(q){
+ if(!q||typeof q!=='object'||!okId(q.id)||!dx(q.d))return null;const ci=v=>Number.isInteger(+v)&&+v>=0&&+v<CATS.length?+v:0,as={};
+ if(q.as&&typeof q.as==='object')Object.keys(q.as).forEach(d=>{if(!dx(d)||!q.as[d]||typeof q.as[d]!=='object')return;as[d]={};Object.keys(q.as[d]).forEach(k=>{const n=sx(q.as[d][k],30);if(/^\d{1,2}$/.test(k)&&n)as[d][k]=n})});
+ return Object.assign({},q,{e:dx(q.e)||q.d,t:sx(q.t,200),n:sx(q.n,1000),ts:tx(q.ts),te:tx(q.te),c:ci(q.c),cs:(Array.isArray(q.cs)?q.cs:[q.c]).slice(0,20).map(ci),pid:okId(q.pid)?q.pid:'',by:sx(q.by,30),as:as})}
+/* 入力の途中か */
+const uiBusy=()=>{const e=document.activeElement;if(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return true;return [...document.querySelectorAll('#app textarea,#app input:not([type=file]):not([type=hidden])')].some(i=>i.id!=='sqi'&&i.value!==i.defaultValue)};
 const okId=v=>/^[A-Za-z0-9_.\-]{1,64}$/.test(String(v));
 
 function gParse(v){const a=String(v||'').split('-').map(Number);return Date.UTC(a[0],(a[1]||1)-1,a[2]||1)}
@@ -396,28 +429,59 @@ function homeHTML(p){
  const hero=`<div style="position:relative">`+(cvOk(p.cv)?`<div class="hhero" style="background-image:url(${p.cv})"></div>`:`<div class="hhero ph">${cvIcon(p.cv)||'🏠'}</div>`)+`<button type="button" class="hcv" data-cvedit="1">🖼 表紙を変更</button></div>`;
  const TL=[['gantt','工程表','📊',(p.tasks.length+pe.length)+'件'],['photos','写真','📷',''],['docs','資料','📄',''],['visits','入退場','🚪',inn?inn+'人入場中':''],['members','メンバー','👥',''],['rep','報告一覧','📋',(p.reports||[]).length?(p.reports.length+'件'):''],['chat','チャット','💬',''],['gps','GPS・地図','📍',''],['groups','グループ担当','🧑‍🤝‍🧑',''],['import','手帳取込','📥',''],['info','詳細情報','📝','']];
  return `${hero}<div class="hbody"><h2 class="htt">${esc(p.name)}</h2>
- <div class="hmeta"><select id="hst">${STS.map(x=>`<option ${x===p.status?'selected':''}>${x}</option>`).join('')}</select><span>着工 ${esc(dfmt(p.start))}</span><span class="dot">・</span><span>完成予定 ${esc(dfmt(p.end))}</span></div>
+ <div class="hmeta"><select id="hst">${STS.map(x=>`<option ${x===p.status?'selected':''}>${x}</option>`).join('')}</select><span>着工 ${esc(dfmt(p.start))}</span><span class="dot">・</span><span>${p.status==='完工'?'完工 '+esc(dfmt(finD(p))):'完成予定 '+esc(dfmt(p.end))}</span></div>
  ${p.addr?`<a class="haddr" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr)}" style="text-decoration:none">📍 <span>${esc(p.addr)}</span><i>›</i></a>`:`<button type="button" class="haddr" data-htab="gps">📍 <span>住所を入力する</span><i>›</i></button>`}</div>
  <div id="hmt" class="htiles">${TL.map(t=>`<button type="button" class="tile" data-htab="${t[0]}"><span class="ti">${t[2]}</span><span class="tl">${t[1]}${t[3]?`<small>${esc(t[3])}</small>`:''}</span></button>`).join('')}</div><div style="height:90px"></div>`;
 }
 function pEvents(p){return []}
 
 const SC={'契約前':'#7b8794','着工前':'#2f7fd6','進行中':'#1f8a65','完工':'#3b4a56'};
+/* 完工した日と年度へ移す決まり */
+const ARC_DAYS=90;/* 完工から何日で年度だけの表示に移すか */
+var PST={};
+function stNote(){S.forEach(p=>{PST[p.id]=p.status})}
+function stDone(){S.forEach(p=>{const b=PST[p.id];if(p.status==='完工'){if(b!==undefined&&b!=='完工'&&!p.doneAt)p.doneAt=today()}else{if(p.doneAt)delete p.doneAt;if(p.arc)delete p.arc}PST[p.id]=p.status})}
+const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+const finD=p=>okD(p.doneAt)?p.doneAt:okD(p.end)?p.end:'';
+const FYS=1;/* 年度のはじまりの月(1=1月〜12月) */
+const fyOf=d=>okD(d)?String(+d.slice(0,4)-(+d.slice(5,7)<FYS?1:0)):'不明';
+const fyL=y=>y==='不明'?'日付なし':y+'年度';
+const fyMonths=y=>Array.from({length:12},(_,i)=>{const m=FYS-1+i;return (+y+(m>11?1:0))+'-'+String(m%12+1).padStart(2,'0')});
+const finFY=p=>fyOf(finD(p));
+const isFin=p=>p.status==='完工'&&p.id!=='etc0';
+/* 来年度のボタンは9月から出す */
+const fyPast=()=>{const y=+today().slice(0,4),n=+today().slice(5,7)>=9?y+1:y,t=new Set([n,n-1,n-2].map(String));S.filter(isFin).forEach(p=>t.add(finFY(p)));return [...t].sort((a,b)=>a==='不明'?1:b==='不明'?-1:b-a)};
+const sY=()=>{if(!st.pg)return [];const a=fyPast(),s=a.filter(y=>st.ys.includes(y));return s.length?s:a};
+const yOn=()=>!!st.pg;
+const ySel=p=>{if(!isFin(p))return false;const y=finFY(p);if(!sY().includes(y))return false;const M=st.ms.filter(m=>fyOf(m+'-01')===y);return !M.length||M.includes(finD(p).slice(0,7))};
+function yBar(){
+ const F=S.filter(isFin),n=y=>F.filter(p=>finFY(p)===y).length,A=fyPast(),s=A.filter(y=>st.ys.includes(y)),Y=st.pg?s:[];
+ return `<div class="ybar"><button type="button" data-ynow="1" class="${st.pg?'':'on'}">今の現場<small>${S.filter(p=>p.id!=='etc0'&&!isArc(p)).length}</small></button><button type="button" data-ypast="1" class="${st.pg?'on':''}">年度で見る<small>${F.length}</small> ${st.pg?'▲':'▼'}</button></div>`
+ +(st.pg?`<div class="ymb"><div>年度<small>${s.length?s.length+'つの年度を選択中':'全部を表示中(年度を押すと絞れます)'}</small></div><div class="yyg">${A.map(y=>`<button type="button" data-fy="${esc(y)}" class="${s.includes(y)?'on':''}">${s.includes(y)?'✓ ':''}${esc(fyL(y))}<small>${n(y)}件</small></button>`).join('')}</div></div>`:'')
+ +Y.filter(y=>y!=='不明').map(y=>{const ms=fyMonths(y),sel=st.ms.filter(m=>ms.includes(m)).length;return `<div class="ymb"><div>${esc(y)}年度<small>${sel?sel+'か月を選択中':'全部の月を表示中(月を押すと絞れます)'}</small></div><div class="ymg">${ms.map(m=>{const c=F.filter(p=>finD(p).slice(0,7)===m).length;return `<button type="button" data-ym="${m}" class="${st.ms.includes(m)?'on':c?'':'z'}">${+m.slice(5)}月<small>${c}件</small></button>`}).join('')}</div></div>`}).join('');
+}
+function yBody(L,card){
+ const g={};L.forEach(p=>{const k=finD(p).slice(0,7)||'不明';(g[k]=g[k]||[]).push(p)});
+ return (Object.keys(g).sort((a,b)=>a==='不明'?1:b==='不明'?-1:a<b?1:-1).map(k=>`<section class="mg"><div class="mgh">${k==='不明'?'日付なし':k.slice(0,4)+'年'+(+k.slice(5))+'月'}<small>${g[k].length}件</small></div><div class="grid ${st.view==='list'?'gl':''}">${g[k].map(card).join('')}</div></section>`).join('')||`<div class="pemp">選んだ年度・月に終わった現場はまだありません</div>`)
+ +`<div class="yft">${L.length&&CLOUD&&ADM()?'<button type="button" class="btn p" data-yzip="1" style="width:100%">💾 選んだ年度・月を写真ごと保存(ZIP)</button><small>保存しても、アプリの中のデータは消えません。</small>':''}</div>`;
+}
+const arcLeft=p=>finD(p)?ARC_DAYS-Math.round((new Date(today())-new Date(finD(p)))/864e5):ARC_DAYS;
+const isArc=p=>p.status==='完工'&&p.id!=='etc0'&&!(p.visits||[]).some(v=>!v.out)&&(!!p.arc||arcLeft(p)<=0);
 const SORTS=[['new','作成日順'],['name','案件名順'],['prog','進捗順'],['stat','状態順']];
 function listHTML(){
  const q=(st.q||'').toLowerCase();
- let L=S.filter(p=>p.id!=='etc0'&&(st.f==='すべて'||p.status===st.f)&&(!st.favOnly||FAV.includes(p.id)));
+ let L=S.filter(p=>p.id!=='etc0'&&(yOn()?ySel(p):!isArc(p)&&(st.f==='すべて'||p.status===st.f))&&(!st.favOnly||FAV.includes(p.id)));
  const cmp={new:(a,b)=>(+a.id||0)-(+b.id||0),name:(a,b)=>String(a.name).localeCompare(String(b.name),'ja'),prog:(a,b)=>prog(a)-prog(b),stat:(a,b)=>STS.indexOf(a.status)-STS.indexOf(b.status)}[st.sort]||((a,b)=>0);
  L=L.slice().sort((a,b)=>st.asc?cmp(a,b):cmp(b,a));
  const card=p=>{const live=(p.visits||[]).some(v=>!v.out),fv=FAV.includes(p.id),c=SC[p.status]||'#7b8794',n=(p.visits||[]).filter(v=>!v.out).length;
-  return `<div class="pc ${st.view==='list'?'pl':''}" data-p="${esc(p.id)}" data-s="${esc((p.name+' '+(p.addr||'')).toLowerCase())}"><div class="im"${cvStyle(p.cv)}>${cvIcon(p.cv)}<span class="st" style="background:${c}">${esc(p.status)}</span><button type="button" class="fv ${fv?'on':''}" data-fav="${esc(p.id)}" aria-label="お気に入り">${fv?'★':'☆'}</button>${live?`<span class="lv"><i></i>${n}人入場中</span>`:''}</div><div class="bd"><b>${esc(p.name)}</b><small>${esc(p.addr||'住所なし')}</small><div class="prog"><i style="width:${prog(p)}%"></i></div></div></div>`};
- return `<div class="lbar"><button type="button" class="sq" id="sqb" aria-label="検索">🔍</button><input id="sqi" class="sqi" placeholder="現場名・住所で検索" value="${esc(st.q||'')}" style="display:${st.q?'block':'none'}"><div class="chips" style="flex:1;padding:0;min-width:0"><button type="button" class="chip ${st.favOnly?'on':''}" data-favonly="1">★ お気に入り</button>${["すべて",...STS].map(x=>`<button type="button" class="chip ${x===st.f?"on":""}" data-f="${x}">${x==='すべて'?'すべて':x}</button>`).join("")}</div></div>
+  return `<div class="pc ${st.view==='list'?'pl':''}" data-p="${esc(p.id)}" data-s="${esc([p.name,p.addr].concat((p.members||[]).map(m=>m.n),(p.groups||[]).map(g=>g.leader)).join(" ").toLowerCase())}"><div class="im"${cvStyle(p.cv)}>${cvIcon(p.cv)}<span class="st" style="background:${c}">${esc(p.status)}</span><button type="button" class="fv ${fv?'on':''}" data-fav="${esc(p.id)}" aria-label="お気に入り">${fv?'★':'☆'}</button>${live?`<span class="lv"><i></i>${n}人入場中</span>`:''}</div><div class="bd"><b>${esc(p.name)}</b><small>${esc(p.addr||'住所なし')}</small><div class="prog"><i style="width:${prog(p)}%"></i></div></div></div>`};
+ return `${yBar()}<div class="lbar"><button type="button" class="sq" id="sqb" aria-label="検索">🔍</button><input id="sqi" class="sqi" placeholder="現場名・住所・担当者で検索" value="${esc(st.q||'')}" style="display:${st.q?'block':'none'}"><div class="chips" style="flex:1;padding:0;min-width:0"><button type="button" class="chip ${st.favOnly?'on':''}" data-favonly="1">★ お気に入り</button>${["すべて",...STS].map(x=>`<button type="button" class="chip ${x===st.f&&!yOn()?"on":""}" data-f="${x}">${x==='すべて'?'すべて':x}</button>`).join("")}</div></div>
  <div class="lbar2"><button type="button" class="vt" data-view="${st.view==='grid'?'list':'grid'}" aria-label="表示切替">${st.view==='grid'?'▦':'☰'}</button><span class="cnt">${L.length}件</span><span style="flex:1"></span><select id="sortsel" class="srt">${SORTS.map(x=>`<option value="${x[0]}" ${x[0]===st.sort?'selected':''}>${x[1]}</option>`).join('')}</select><button type="button" class="vt" data-asc="1" aria-label="昇順降順">${st.asc?'↑':'↓'}</button></div>
- <div class="grid ${st.view==='list'?'gl':''}">${L.map(card).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 0">該当する現場がありません</div>'}</div>`;
+ ${yOn()?yBody(L,card):`<div class="grid ${st.view==='list'?'gl':''}">${L.map(card).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 0">該当する現場がありません</div>'}</div>`}`;
 }
 function listInit(){
  const i=document.getElementById('sqi');if(!i)return;
- const f=()=>{st.q=i.value;const q=i.value.trim().toLowerCase();document.querySelectorAll('#app .pc').forEach(c=>{c.style.display=!q||c.dataset.s.includes(q)?'':'none'})};
+ const f=()=>{st.q=i.value;const q=i.value.trim().toLowerCase();document.querySelectorAll('#app .pc').forEach(c=>{c.style.display=!q||c.dataset.s.includes(q)?'':'none'});document.querySelectorAll('#app .mg').forEach(m=>{m.style.display=[...m.querySelectorAll('.pc')].some(c=>c.style.display!=='none')?'':'none'})};
  i.oninput=f;if(st.q)f();
  const sel=document.getElementById('sortsel');if(sel)sel.onchange=()=>{st.sort=sel.value;st.asc=(st.sort==='name'||st.sort==='stat');lvSave();render()};
 }
@@ -425,7 +489,7 @@ document.addEventListener('click',e=>{
  if(st.t!=='list'||st.pid)return;
  const fv=e.target.closest('[data-fav]');
  if(fv){e.stopPropagation();e.preventDefault();const id=+fv.dataset.fav,k=FAV.indexOf(id);if(k>=0)FAV.splice(k,1);else FAV.push(id);favSave();if(st.favOnly)render();else{fv.classList.toggle('on',k<0);fv.textContent=k<0?'★':'☆'}return}
- if(e.target.closest('#sqb')){e.stopPropagation();const i=document.getElementById('sqi');i.style.display=i.style.display==='none'?'block':'none';if(i.style.display==='block')i.focus();else{i.value='';st.q='';listInit();document.querySelectorAll('#app .pc').forEach(c=>c.style.display='')}return}
+ if(e.target.closest('#sqb')){e.stopPropagation();const i=document.getElementById('sqi');i.style.display=i.style.display==='none'?'block':'none';if(i.style.display==='block')i.focus();else{i.value='';st.q='';listInit();document.querySelectorAll('#app .pc,#app .mg').forEach(c=>c.style.display='')}return}
  const fo=e.target.closest('[data-favonly]');if(fo){e.stopPropagation();st.favOnly=!st.favOnly;lvSave();render();return}
  const vw=e.target.closest('[data-view]');if(vw){e.stopPropagation();st.view=vw.dataset.view;lvSave();render();return}
  if(e.target.closest('[data-asc]')){e.stopPropagation();st.asc=!st.asc;lvSave();render()}
@@ -436,7 +500,7 @@ function cvOk(v){return typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-
 function okMap(v){return typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)&&v.length<650000}
 async function mapFromFile(f){
  let src,w,h,rel=()=>{};
- if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){await loadPdfJs();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c;w=c.width;h=c.height}
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){await loadPdfJs();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c;w=c.width;h=c.height}
  else{const u=URL.createObjectURL(f);src=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ng(new Error('img'));i.src=u});w=src.naturalWidth;h=src.naturalHeight;rel=()=>URL.revokeObjectURL(u)}
  try{for(const mx of [1600,1400,1200,1000,800]){const k=Math.min(1,mx/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.8);if(d.length<600000)return d}throw new Error('too big')}finally{rel()}
 }
@@ -446,7 +510,7 @@ function loadPdfJs(){return window.pdfjsLib?Promise.resolve():new Promise((ok,ng
 function coverCanvas(src,w,h){const W=960,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,W,H);const k=Math.max(W/w,H/h),dw=w*k,dh=h*k;let s0=src,sw=w,sh=h;while(sw>dw*2){const t=document.createElement('canvas');t.width=Math.round(sw/2);t.height=Math.round(sh/2);const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(s0,0,0,t.width,t.height);s0=t;sw=t.width;sh=t.height}x.drawImage(s0,0,0,sw,sh,(W-dw)/2,(H-dh)/2,dw,dh);return c.toDataURL('image/jpeg',.88)}
 async function coverFromFile(f){
  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
-  await loadPdfJs();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),vp0=pg.getViewport({scale:1}),sc=1800/vp0.width,vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return coverCanvas(c,c.width,c.height);
+  await loadPdfJs();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,pg=await doc.getPage(1),vp0=pg.getViewport({scale:1}),sc=1800/vp0.width,vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return coverCanvas(c,c.width,c.height);
  }
  const url=URL.createObjectURL(f);
  try{const im=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ng(new Error('img'));i.src=url});return coverCanvas(im,im.naturalWidth,im.naturalHeight)}finally{URL.revokeObjectURL(url)}
@@ -469,13 +533,14 @@ window.cvEdit=function(p){
 const dd=s=>(new Date(s)-new Date(today()))/864e5;
 let st={t:"list",f:"すべて",pid:null,tab:"gantt"};
 try{Object.assign(st,JSON.parse(localStorage.getItem('wk-lv')||'{}'))}catch(e){}
-st.q='';st.sort=st.sort||'new';st.asc=!!st.asc;st.view=st.view||'grid';st.favOnly=!!st.favOnly;
+st.q='';st.ys=[];st.ms=[];st.pg=false;st.sort=st.sort||'new';st.asc=!!st.asc;st.view=st.view||'grid';st.favOnly=!!st.favOnly;
 const lvSave=()=>{try{localStorage.setItem('wk-lv',JSON.stringify({sort:st.sort,asc:st.asc,view:st.view,favOnly:st.favOnly}))}catch(e){}};
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('wk-fav')||'[]')}catch(e){}
 const favSave=()=>{try{localStorage.setItem('wk-fav',JSON.stringify(FAV))}catch(e){}};
 const STS=["契約前","着工前","進行中","完工"];
 const prog=p=>{const t=p.tasks.length;return t?Math.round(p.tasks.filter(x=>x.done).length/t*100):0};
 function render(){
+ stNote();
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.t&&!st.pid));
  const h=$("#hd"),a=$("#app");
  if(st.pid){const p=S.find(x=>x.id===st.pid);return detail(p,h,a)}
@@ -489,7 +554,7 @@ function render(){
  }else{h.innerHTML="案件追加";
   a.innerHTML=`<div class="sec"><form id="fp"><label>案件名</label><input name="name" required><label>住所</label><input name="addr"><label>状態</label><select name="status">${STS.map(s=>`<option>${s}</option>`).join("")}</select><label>表紙(一覧に出る絵)</label><div id="cvbox"></div><label>着工日</label><input type="date" name="start" value="${today()}"><label>完成日</label><input type="date" name="end" value="${D(120)}"><button class="btn p">追加する</button></form></div>`;
   window.NEWCV='e:🏠';cvPicker($("#cvbox"),v=>{window.NEWCV=v});
-  $("#fp").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.unshift({id:Date.now(),cv:window.NEWCV||'e:🏠',name:f.get("name"),addr:f.get("addr"),status:f.get("status"),start:f.get("start"),end:f.get("end"),tasks:[],docs:[{f:"01_決定図",c:0},{f:"03_施工図",c:0},{f:"未分類",c:0}],reports:[]});save();st.t="list";render()};
+  $("#fp").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.unshift({id:Date.now(),cv:window.NEWCV||'e:🏠',name:f.get("name"),addr:f.get("addr"),status:f.get("status"),start:f.get("start"),end:f.get("end"),tasks:[],docs:[{f:"01_決定図",c:0},{f:"03_施工図",c:0},{f:"未分類",c:0}],reports:[]});if(S[0].status==="完工")S[0].doneAt=S[0].end&&S[0].end<today()?S[0].end:today();save();st.t="list";render()};
  }
 }
 function detail(p,h,a){
@@ -531,7 +596,7 @@ function detail(p,h,a){
  }else if(st.tab==="rep"){
   body=`<div class="sec"><form id="fr"><label>${today()} の報告</label><textarea name="t" rows="3" required placeholder="今日の作業内容・気づき"></textarea><button class="btn p">報告を追加</button></form>${p.reports.map((r,i)=>`<div class="row"><div>${esc(r.t)}<small>${esc(r.d)}</small></div><button class="x" data-rd="${i}">🗑</button></div>`).join("")}</div>`;
  }else{
-  body=`<div class="sec"><form id="fi"><label>案件名</label><input name="name" value="${esc(p.name)}"><label>住所</label><input name="addr" value="${esc(p.addr)}"><label>状態</label><select name="status">${STS.map(s=>`<option ${s===p.status?"selected":""}>${s}</option>`).join("")}</select><label>着工日</label><input type="date" name="start" value="${p.start}"><label>完成日</label><input type="date" name="end" value="${p.end}"><button class="btn p">保存</button></form><button class="btn" id="dp">この案件を削除</button></div>`;
+  body=`<div class="sec"><form id="fi"><label>案件名</label><input name="name" value="${esc(p.name)}"><label>住所</label><input name="addr" value="${esc(p.addr)}"><label>状態</label><select name="status">${STS.map(s=>`<option ${s===p.status?"selected":""}>${s}</option>`).join("")}</select><label>着工日</label><input type="date" name="start" value="${esc(p.start)}"><label>完成日</label><input type="date" name="end" value="${esc(p.end)}">${p.status==="完工"?`<label>完工した日(この日の年度・月に入ります)</label><input type="date" name="doneAt" value="${esc(finD(p))}">`:""}<button class="btn p">保存</button></form><button class="btn" id="dp">この案件を削除</button></div>`;
  }
  a.innerHTML=`<div class='sec' style='display:none'><div class='kpi'><div><b>${prog(p)}%</b><small>進捗</small></div><div><b>${p.visits.filter(v=>!v.out).length}</b><small>現在入場中</small></div><div><b>${Math.max(0,Math.ceil(dd(p.end)))}</b><small>完成まで(日)</small></div></div></div><div class="menu">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===st.tab?"on":""}">${l}</button>`).join("")}</div>${body}`;
  if(st.tab==='home')a.innerHTML=body;
@@ -540,7 +605,7 @@ function detail(p,h,a){
  frm("#ft",f=>p.tasks.push({n:f.get("n"),s:f.get("s"),e:f.get("e")<f.get("s")?f.get("s"):f.get("e"),done:0,st:f.get("st")||"",et:f.get("et")||"",col:tcol(f.get("col"))}));
  frm("#fd",f=>p.docs.push({f:f.get("f"),c:0}));
  frm("#fr",f=>p.reports.unshift({d:today(),t:f.get("t")}));
- frm("#fi",f=>{p.name=f.get("name");p.addr=f.get("addr");p.status=f.get("status");p.start=f.get("start");p.end=f.get("end")});
+ frm("#fi",f=>{p.name=f.get("name");p.addr=f.get("addr");p.status=f.get("status");p.start=f.get("start");p.end=f.get("end");if(okD(f.get("doneAt")))p.doneAt=f.get("doneAt")});
  extra(p);const dp=$("#dp");if(dp)dp.onclick=function(){if(this.dataset.s){S=S.filter(x=>x.id!==p.id);save();st.pid=null;render()}else{this.dataset.s=1;this.textContent="もう一度押すと削除します"}};
 }
 const T=['見積','請負','請求'];
@@ -550,7 +615,7 @@ const ADM=()=>!(typeof CLOUD!=='undefined'&&CLOUD)||!!window.ISADM;
 const canV=v=>!(typeof CLOUD!=='undefined'&&CLOUD)||!!window.ISADM||(!!v.uid&&v.uid===window.MYUID);
 let DB=null,ME=null,LOCS=[],WID=null,LAST=0,SUB=false;
 function stamp(p,v,k){if(k==='out'){if(WID!=null){try{navigator.geolocation.clearWatch(WID)}catch(e){}WID=null}mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).delete().catch(()=>{})})}gps(pos=>{if(!pos)return;v[k==='in'?'il':'ol']=pos;save();if(k==='out')return;mapInit().then(()=>{if(DB&&ME)DB.doc('locs/'+ME).set({n:v.n,pn:p.name,sla:p.loc?p.loc.la:null,slo:p.loc?p.loc.lo:null,la:pos.la,lo:pos.lo,t:new Date().toISOString(),out:k==='out'}).catch(()=>{})})})}
-async function mapInit(){if(SUB)return;SUB=true;try{const u=await claude.use('user'),d=await claude.use('db');if(!d||!u){SUB=false;return}DB=d;ME=await u.id();d.collection('locs').onSnapshot(s=>{LOCS=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(st.t==='map'&&!st.pid)mapDraw()},()=>{})}catch(e){SUB=false}}
+async function mapInit(){if(SUB)return;SUB=true;try{const u=await claude.use('user'),d=await claude.use('db');if(!d||!u){SUB=false;return}DB=d;ME=await u.id();if(window.ISADM)d.collection('locs').onSnapshot(s=>{LOCS=s.docs.map(x=>{const v=x.data();return{id:x.id,n:sx(v.n,60),pn:sx(v.pn,200),la:+v.la,lo:+v.lo,sla:v.sla==null?null:+v.sla,slo:v.slo==null?null:+v.slo,t:ix(v.t)||'1970-01-01T00:00:00Z',out:!!v.out}});if(st.t==='map'&&!st.pid)mapDraw()},()=>{})}catch(e){SUB=false}}
 function mapView(h,a){
  h.innerHTML='🗺 メンバーの現在地';
  let nm='';try{nm=localStorage.getItem('genba-me')||''}catch(e){}
@@ -648,7 +713,7 @@ function extra(p){
 document.addEventListener('click',ev=>{const p=S.find(x=>x.id===st.pid);if(!p)return;const el=ev.target.closest('[data-pd],[data-md],[data-bd],[data-vo],[data-vd],[data-gd]');if(!el)return;if(el.dataset.vo){const v=p.visits.find(x=>x.id==el.dataset.vo);if(v&&canV(v)){v.out=new Date().toISOString();stamp(p,v,'out')}}if(el.dataset.vd){const dv=p.visits.find(x=>x.id==el.dataset.vd);if(dv&&(!(typeof CLOUD!=='undefined'&&CLOUD)||window.ISADM))p.visits=p.visits.filter(x=>x.id!=el.dataset.vd)}if(el.dataset.gd!==undefined)p.groups.splice(+el.dataset.gd,1);const m={pd:'photos',md:'money',bd:'members'};for(const k in m)if(el.dataset[k]!==undefined)p[m[k]].splice(+el.dataset[k],1);save();render()});
 document.addEventListener("click",e=>{
  const g=k=>e.target.closest("["+k+"]");let el;
- if(el=g("data-f")){st.f=el.dataset.f;render()}
+ if(el=g("data-f")){st.f=el.dataset.f;st.ys=[];st.ms=[];st.pg=false;render()}
  else if(el=g("data-p")){st.pid=+el.dataset.p;st.tab="home";render();window.scrollTo(0,0)}
  else if(el=g("data-tab")){st.tab=el.dataset.tab;render()}
  else if(el=g("data-t")){st.t=el.dataset.t;st.pid=null;render()}
@@ -670,35 +735,71 @@ try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const ready=new Promise(r=>{au.onAuthStateChanged(x=>{if(x)r(x);else au.signInAnonymously().catch(()=>r(null))})});
 window.claude={use:async n=>{await ready;if(n==='db')return fs;if(n==='user')return{id:async()=>au.currentUser.uid};return null}};
 const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);
-const K={p:{},v:{},f:{}};let RP={},RV=[],RF={},RV1=[],RV2=[],RVX={};
-function rebuildV(){const m={};[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);merge()}
-window.loadMonth=async mk=>{const ym=mk.split('-').map(Number),a=new Date(ym[0],ym[1]-1,1).toISOString(),b=new Date(ym[0],ym[1],1).toISOString();const sn=await fs.collection('visits').where('in','>=',a).where('in','<',b).get();RVX[mk]=sn.docs.map(d=>d.data()).filter(v=>okId(v.id)&&okId(v.pid));rebuildV()};
+const K={p:{},v:{},f:{}},RDY={p:0,v1:0,v2:0,f:0},DEL=firebase.firestore.FieldValue.delete;
+let RP={},RJ={},RV=[],RF={},RV1=[],RV2=[],RVX={},PEND=0,FIRST=1;
+const vClean=s=>s.docs.map(d=>cleanV(d.data())).filter(Boolean);
+function rebuildV(){const m={};Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);merge()}
+/* 後から読み込んだ古い記録にも、直した内容・消した内容を反映する */
+const rvx=(id,o)=>Object.keys(RVX).forEach(k=>{if(RVX[k].some(v=>String(v.id)===id))RVX[k]=o?RVX[k].map(v=>String(v.id)===id?o:v):RVX[k].filter(v=>String(v.id)!==id)});
+window.loadMonth=async mk=>{const ym=mk.split('-').map(Number),a=new Date(ym[0],ym[1]-1,1).toISOString(),b=new Date(ym[0],ym[1],1).toISOString();RVX[mk]=vClean(await fs.collection('visits').where('in','>=',a).where('in','<',b).get());rebuildV()};
+window.loadPid=async id=>{RVX['p'+id]=vClean(await fs.collection('visits').where('pid','in',[id,String(id)]).get());rebuildV()};
 let MT=0;function merge(){clearTimeout(MT);MT=setTimeout(merge0,100)}
 function merge0(){
- const old={};S.forEach(p=>old[p.id]=p);
- S=Object.keys(RP).map(id=>{const q=RP[id];K.p[id]=cj(q);return Object.assign({photos:[],tasks:[],docs:[],reports:[]},old[q.id]?{photos:old[q.id].photos||[]}:{},q,{money:(RF[id]&&RF[id].money)||[],visits:RV.filter(v=>v.pid==q.id)})});
- RV.forEach(v=>{K.v[v.id]=cj(v)});Object.keys(RF).forEach(id=>{K.f[id]=cj(RF[id])});
- try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
- render();
+ if(!RDY.p||!RDY.v1||!RDY.v2)return;
+ const old={},ov={},NV={},by={};let chg=FIRST;FIRST=0;
+ S.forEach(p=>{old[p.id]=p;(p.visits||[]).forEach(v=>{ov[v.id]=v})});
+ RV.forEach(v=>{const j=NV[v.id]=cj(v);if(K.v[v.id]!==j||!ov[v.id])chg=1;let o=ov[v.id];if(!o)o=JSON.parse(j);else if(K.v[v.id]!==j){const n=JSON.parse(j);for(const k in o)if(!(k in n))delete o[k];Object.assign(o,n)}(by[v.pid]=by[v.pid]||[]).push(o)});
+ if(Object.keys(K.v).length!==RV.length)chg=1;
+ const ids=Object.keys(RP);if(ids.length!==S.length)chg=1;
+ /* 画面が持っている現場の入れ物は使い回す(入力中の報告が迷子にならないように) */
+ const NS2=ids.map(id=>{const pid=RP[id].id;let o=old[pid];const m=(RF[id]&&Array.isArray(RF[id].money))?RF[id].money:[];
+  if(!o||K.p[id]!==RJ[id]){chg=1;const n=JSON.parse(RJ[id]);if(o){for(const k in o)if(!(k in n)&&k!=='photos')delete o[k];Object.assign(o,n)}else o=n;K.p[id]=RJ[id]}
+  o.photos=o.photos||OLDPH[pid]||[];o.money=m;o.visits=by[pid]||[];return o});
+ Object.keys(K.p).forEach(id=>{if(!RP[id]){delete K.p[id];chg=1}});
+ K.v=NV;Object.keys(RF).forEach(id=>{K.f[id]=cj({id:RP[id]&&RP[id].id,money:RF[id].money||[]})});
+ if(!chg)return;S=NS2;stNote();
+ if(window.ISADM){const a=S.filter(p=>isArc(p)&&!p.arc);if(a.length){a.forEach(p=>{p.arc=1});save()}}
+ paint();
 }
+/* 入力の途中では画面を描き直さない */
+function paint(){if(uiBusy()){PEND=1;return}PEND=0;render()}
+window.paintLater=paint;
+document.addEventListener('focusout',()=>{if(PEND)setTimeout(()=>{if(PEND)paint()},400)});
+let DEN=0;const den=e=>{if(e&&e.code==='permission-denied'&&!DEN){DEN=1;if(window.onDenied)window.onDenied()}};
+window.wipeLocal=async()=>{S=[];RP={};RJ={};RV=RV1=RV2=[];RVX={};K.p={};K.v={};K.f={};RDY.p=0;EV=[];['genba-v1','genba-ev','wk-ok'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{await fs.terminate();await fs.clearPersistence()}catch(e){}};
+window.admLogin=()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>{if(e&&/popup-closed|cancelled/.test(e.code||''))return;msg('ログインできませんでした: '+(e&&e.code||''))});
+window.admLogout=async()=>{try{await Promise.race([fs.waitForPendingWrites(),new Promise(r=>setTimeout(r,4000))])}catch(e){}try{await fs.terminate();await fs.clearPersistence()}catch(e){}await au.signOut();location.reload()};
 ready.then(x=>{
- fs.collection('projects').onSnapshot(s=>{RP={};s.docs.forEach(d=>{const v=d.data();if(okId(d.id)&&okId(v.id))RP[d.id]=v});merge()},()=>{});
+ const adm=!!x&&!x.isAnonymous;window.ISADM=adm;window.MYUID=x&&x.uid;if(adm)document.body.classList.remove('na');
+ fs.collection('projects').onSnapshot(s=>{s.docChanges().forEach(c=>{const id=c.doc.id;if(c.type==='removed'){delete RP[id];delete RJ[id];return}const q=okId(id)&&cleanP(c.doc.data(),id);if(q){RP[id]=q;RJ[id]=cj(q)}});RDY.p=1;merge()},den);
  const cutV=new Date(Date.now()-62*864e5).toISOString();
- fs.collection('visits').where('in','>=',cutV).onSnapshot(s=>{RV1=s.docs.map(d=>d.data()).filter(v=>okId(v.id)&&okId(v.pid));rebuildV()},()=>{});
- fs.collection('visits').where('out','==',null).onSnapshot(s=>{RV2=s.docs.map(d=>d.data()).filter(v=>okId(v.id)&&okId(v.pid));rebuildV()},()=>{});
- fs.collection('finance').onSnapshot(s=>{RF={};s.docs.forEach(d=>RF[d.id]=d.data());merge()},()=>{});
- const b=document.createElement('button');const adm=x&&!x.isAnonymous;window.ISADM=!!adm;if(adm)document.body.classList.remove('na');window.MYUID=x&&x.uid;
+ fs.collection('visits').where('in','>=',cutV).onSnapshot(s=>{RV1=vClean(s);RDY.v1=1;rebuildV()},den);
+ fs.collection('visits').where('out','==',null).onSnapshot(s=>{RV2=vClean(s);RDY.v2=1;rebuildV()},den);
+ if(adm){
+  fs.collection('finance').onSnapshot(s=>{RF={};s.docs.forEach(d=>RF[d.id]=d.data());RDY.f=1;merge()},()=>{});
+  fs.collection('staff').onSnapshot(s=>{window.STF=s.docs.map(d=>{const v=d.data();return{id:d.id,n:sx(v.n,30),t:sx(v.t,30),ok:v.ok===true}}).sort((a,b)=>a.ok-b.ok||(a.t<b.t?1:-1));window.STFERR=0;if(st.t==='list'&&!st.pid)paint()},()=>{window.STFERR=1;if(st.t==='list'&&!st.pid)paint()});
+  mapInit();
+  /* 退場し忘れで残った古い位置データを消す */
+  setTimeout(()=>fs.collection('locs').get().then(q=>q.docs.forEach(d=>{if(!(Date.now()-new Date(d.data().t)<864e5))d.ref.delete().catch(()=>{})})).catch(()=>{}),8000);
+ }
+ const b=document.createElement('button');
  b.textContent=adm?'管理者✓':'管理者ログイン';
  b.style.cssText='position:fixed;right:10px;bottom:80px;z-index:20;border:0;border-radius:16px;padding:8px 12px;background:#1d6b53;color:#fff;font-size:12px;opacity:.9';
- b.onclick=()=>{if(adm){au.signOut().then(()=>location.reload());return}au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>location.reload()).catch(e=>alert('ログインできませんでした: '+e.message))};
+ b.onclick=()=>{if(!adm){admLogin();return}if(!b.dataset.s){b.dataset.s=1;b.textContent='もう一度押すとログアウト';setTimeout(()=>{delete b.dataset.s;b.textContent='管理者✓'},3000);return}admLogout()};
  document.body.appendChild(b);
 });
 window.sync=function(){
- const wp={},wv={},wf={};
- S.forEach(p=>{const q=JSON.parse(JSON.stringify(p));delete q.photos;const vs=q.visits||[];delete q.visits;wf[p.id]={id:p.id,money:q.money||[]};delete q.money;wp[p.id]=q;vs.forEach(v=>{wv[v.id]=Object.assign({pid:p.id},v)})});
- const run=(col,want,k)=>{for(const id in want){const c=cj(want[id]);if(K[k][id]!==c){K[k][id]=c;fs.collection(col).doc(String(id)).set(JSON.parse(c)).catch(e=>{window.syncErr&&syncErr(e)})}}for(const id in K[k])if(!(id in want)){delete K[k][id];fs.collection(col).doc(String(id)).delete().catch(e=>{window.syncErr&&syncErr(e)})}};
- run('projects',wp,'p');run('visits',wv,'v');run('finance',wf,'f');
+ if(!RDY.p||!RDY.v1||!RDY.v2)return;/* サーバーの内容を受け取る前は、古い内容で上書きしない */
+ const er=e=>{window.syncErr&&syncErr(e)},wp={},wv={},wf={};
+ S.forEach(p=>{const q=Object.assign({},p);delete q.photos;delete q.visits;delete q.money;wp[p.id]=q;(p.visits||[]).forEach(v=>{wv[v.id]=Object.assign({},v,{pid:p.id})});if((p.money||[]).length||K.f[p.id])wf[p.id]={id:p.id,money:p.money||[]}});
+ const run=(col,want,k)=>{
+  for(const id in want){const c=cj(want[id]),o=K[k][id];if(o===c)continue;K[k][id]=c;const n=JSON.parse(c),r=fs.collection(col).doc(String(id));
+   if(k==='v')rvx(id,n);
+   if(k==='p'&&o){const b=JSON.parse(o),u={};for(const x in n)if(cj(n[x])!==cj(b[x]))u[x]=n[x];for(const x in b)if(!(x in n))u[x]=DEL();r.update(u).catch(er)}/* 変えた項目だけ送る */
+   else r.set(n).catch(er)}
+  if(!window.ISADM)return;
+  for(const id in K[k])if(!(id in want)){delete K[k][id];if(k==='v')rvx(id,null);fs.collection(col).doc(String(id)).delete().catch(er)}};
+ run('projects',wp,'p');run('visits',wv,'v');if(window.ISADM&&RDY.f)run('finance',wf,'f');
 };
 })()}
 </script>
@@ -706,6 +807,7 @@ window.sync=function(){
 if(typeof CLOUD!=='undefined'&&CLOUD){(function(){
 const FAR=0.3,SNZ={};let WID2=null,LW=0;
 const mine=()=>{const o=[];S.forEach(p=>(p.visits||[]).forEach(v=>{if(!v.out&&v.uid&&v.uid===window.MYUID)o.push({p:p,v:v})}));return o};
+window.mine=mine;
 const bx=(id,css)=>{let b=document.getElementById(id);if(!b){b=document.createElement('div');b.id=id;b.style.cssText='position:fixed;left:8px;right:8px;z-index:50;color:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;'+css;document.body.appendChild(b)}return b};
 const bs='border:0;border-radius:8px;padding:8px 12px;margin-right:6px;font-size:14px;background:#fff;color:#d33;font-weight:700';
 function show(list){
@@ -749,51 +851,70 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 </script>
 <script>
 if(typeof CLOUD!=='undefined'&&CLOUD){(function(){
+const sg=(k)=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 document.addEventListener('click',e=>{if(e.target.closest('#chn')){try{localStorage.removeItem('wk-ok');localStorage.removeItem('wk-name')}catch(x){}location.reload()}});
-const flag=()=>{try{return localStorage.getItem('wk-ok')==='1'&&!!localStorage.getItem('wk-name')}catch(e){return true}};
-let shown=false;
+function panel(h){
+ const o0=document.getElementById('gate');if(o0)o0.remove();
+ const o=document.createElement('div');o.id='gate';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:300;background:linear-gradient(160deg,#2f8f6b,#1d6b53);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+ o.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;padding:22px;width:100%;max-width:340px"><h2 style="margin:0 0 4px;color:#1d6b53">電気管理アプリ</h2>'+h+(window.ISADM?'':'<button type="button" id="gad" style="width:100%;border:0;background:none;color:#1d6b53;font-size:13px;padding:14px 0 0;text-decoration:underline">管理者はこちら(Googleでログイン)</button>')+'</div>';
+ document.body.appendChild(o);const g=o.querySelector('#gad');if(g)g.onclick=()=>admLogin();return o}
+const BT='width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:#2f8f6b;color:#fff';
 function showGate(pre,note){
- if(shown)return;shown=true;
- const o=document.createElement('div');
- o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(160deg,#2f8f6b,#1d6b53);display:flex;align-items:center;justify-content:center;padding:24px';
- const is='width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:10px;margin:4px 0 12px';
- o.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;padding:22px;width:100%;max-width:340px"><h2 style="margin:0 0 4px;color:#1d6b53">電気管理アプリ</h2><div style="font-size:13px;color:#666;margin-bottom:14px">'+note+'</div><label style="font-size:13px">パスワード</label><input id="gpw" type="password" style="'+is+'"><label style="font-size:13px">お名前(例: 山田太郎)</label><input id="gnm" style="'+is+'"><div id="gerr" style="color:#d33;font-size:13px;min-height:18px"></div><button id="gok" style="width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:#2f8f6b;color:#fff">はじめる</button></div>';
- document.body.appendChild(o);
+ const adm=!!window.ISADM,is='width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:10px;margin:4px 0 12px';
+ const o=panel('<div style="font-size:13px;color:#666;margin-bottom:14px">'+esc(note)+'</div>'+(adm?'':'<label style="font-size:13px">パスワード</label><input id="gpw" type="password" autocomplete="current-password" maxlength="100" style="'+is+'">')+'<label style="font-size:13px">お名前(例: 山田太郎)</label><input id="gnm" autocomplete="name" maxlength="30" style="'+is+'"><div id="gerr" style="color:#d33;font-size:13px;min-height:18px"></div><button id="gok" type="button" style="'+BT+'">はじめる</button>');
  o.querySelector('#gnm').value=pre||'';
  const err=t=>{o.querySelector('#gerr').textContent=t},btn=o.querySelector('#gok');
+ const done=nm=>{try{localStorage.setItem('wk-ok','1');localStorage.setItem('wk-name',nm);localStorage.setItem('genba-me',nm)}catch(e){}location.reload()};
  btn.onclick=async()=>{
-  const pw=o.querySelector('#gpw').value,nm=o.querySelector('#gnm').value.trim();
-  if(!nm){err('お名前を入れてください');return}
-  if(!pw){err('パスワードを入れてください');return}
+  const nm=o.querySelector('#gnm').value.trim();if(!nm){err('お名前を入れてください');return}
+  if(adm){done(nm);return}
+  const pw=o.querySelector('#gpw').value;if(!pw){err('パスワードを入れてください');return}
   btn.disabled=true;btn.textContent='確認中…';err('');
   try{
-   const fs=await claude.use('db'),uid=await (await claude.use('user')).id();
-   await Promise.race([fs.doc('staff/'+uid).set({n:nm,code:pw,t:new Date().toISOString()}),new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),12000))]);
+   const db=await claude.use('db'),uid=await (await claude.use('user')).id(),r=db.doc('staff/'+uid),T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);
+   let c=null;try{c=await T(r.get({source:'server'}))}catch(e){if(e&&e.code==='timeout')throw e}
+   const d=c&&c.exists&&c.data(),v={n:nm,code:pw,t:new Date().toISOString()};
+   await T(d&&d.ok===true&&d.n===nm?r.update({code:pw,t:v.t}):r.set(v));
   }catch(e){btn.disabled=false;btn.textContent='はじめる';err(e&&e.code==='permission-denied'?'パスワードが違います':'通信できませんでした。電波を確認してもう一度お試しください');return}
-  try{localStorage.setItem('wk-ok','1');localStorage.setItem('wk-name',nm);localStorage.setItem('genba-me',nm)}catch(e){}
-  location.reload();
+  done(nm);
  };
 }
-if(!flag()){showGate('','はじめに、パスワードとお名前を入れてください(最初の1回だけ)')}
-else{
- claude.use('db').then(async fs=>{
-  if(window.ISADM)return;
-  const uid=await (await claude.use('user')).id();
-  try{const sn=await fs.doc('staff/'+uid).get({source:'server'});if(!sn.exists){let n='';try{n=localStorage.getItem('wk-name')||''}catch(e){}showGate(n,'安全のため、もう一度パスワードを入れてください')}}catch(e){}
- });
+function showWait(r,n){
+ const o=panel('<div style="font-size:34px;text-align:center;margin:8px 0">⏳</div><div style="font-size:15px;font-weight:700;text-align:center">管理者の承認を待っています</div><div style="font-size:13px;color:#666;margin:10px 0 16px;line-height:1.6"><b>'+esc(n)+'</b> さんで登録しました。管理者がアプリで「承認」を押すと、自動で開きます。</div><button type="button" id="gre" style="'+BT+'">名前・パスワードを入れ直す</button>');
+ o.querySelector('#gre').onclick=()=>showGate(n,'もう一度入れてください');
+ r.onSnapshot(s=>{if(s.exists&&s.data().ok===true)location.reload()},()=>{});
 }
+/* データベースに断られたとき: 未登録・承認待ち・停止・パスワード変更 */
+window.onDenied=async()=>{
+ if(window.ISADM){panel('<div style="font-size:14px;line-height:1.7;margin:10px 0 16px">このGoogleアカウントは管理者として登録されていません。管理者のアカウントで入り直してください。</div><button type="button" id="gout" style="'+BT+'">ログアウト</button>').querySelector('#gout').onclick=()=>admLogout();return}
+ const db=await claude.use('db'),uid=await (await claude.use('user')).id(),r=db.doc('staff/'+uid);let s=null;
+ try{s=await r.get({source:'server'})}catch(e){}
+ const d=s&&s.exists&&s.data(),n=sg('wk-name');
+ if(d&&d.ok!==true&&sg('wk-ok')==='1'){showWait(r,String(d.n||n));return}
+ /* 停止・パスワード変更のときは、端末に残った写しを消してから入り直してもらう */
+ if(sg('wk-ok')==='1'){try{sessionStorage.setItem('wk-note',d?'パスワードが変わりました。新しいパスワードを入れてください':'この端末の利用が止められたか、登録がありません。もう一度登録してください')}catch(e){}await window.wipeLocal();location.reload();return}
+ if(!document.getElementById('gate'))showGate(n,'はじめに、パスワードとお名前を入れてください');
+};
+claude.use('user').then(async u=>{
+ let nt='';try{nt=sessionStorage.getItem('wk-note')||'';sessionStorage.removeItem('wk-note')}catch(e){}
+ if(sg('wk-ok')!=='1'||!sg('wk-name')){showGate(sg('wk-name'),nt?nt:window.ISADM?'お名前を入れてください(最初の1回だけ)':'はじめに、パスワードとお名前を入れてください(最初の1回だけ)');return}
+ if(window.ISADM)return;
+ try{const db=await claude.use('db'),s=await db.doc('staff/'+await u.id()).get({source:'server'});if(!s.exists&&!document.getElementById('gate'))showGate(sg('wk-name'),'安全のため、もう一度パスワードを入れてください')}catch(e){}
+});
+/* 公開中のページを他のサイトの中に埋め込ませない */
+if(/\.github\.io$/.test(location.hostname)&&window.top!==window.self)document.documentElement.style.display='none';
 })()}
 </script>
 <script>
 const CATS=[['電気工事','#2f8f6b'],['器具取付','#3b82c4'],['配線・配管','#f08a24'],['検査・確認','#d9534f'],['打合せ','#8e5bc4'],['資材搬入','#8b6b4a'],['点検・修理','#1fb5c8'],['引渡し','#e0609a'],['休み','#6b7280'],['その他','#c9a400'],['応援','#0f766e'],['開口','#b45309'],['仕上げ','#a21caf'],['エアコン','#0284c7'],['エアコン清掃','#65a30d'],['据え付け','#be123c']];
-let EV=[];try{EV=JSON.parse(localStorage.getItem('genba-ev'))||[]}catch(e){}
-const saveEv=()=>{try{localStorage.setItem('genba-ev',JSON.stringify(EV))}catch(e){}};
+let EV=[];if(!CLOUD)try{EV=(JSON.parse(localStorage.getItem('genba-ev'))||[]).map(cleanE).filter(Boolean)}catch(e){}
+const saveEv=()=>{if(CLOUD)return;try{localStorage.setItem('genba-ev',JSON.stringify(EV))}catch(e){}};
 let EVW=()=>{},EVD=()=>{};
 const WK=['日','月','火','水','木','金','土'];
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const evOn=d=>EV.filter(e=>e.d<=d&&(e.e||e.d)>=d).sort((a,b)=>(a.ts||'')<(b.ts||'')?-1:(a.ts||'')>(b.ts||'')?1:0);
-const tm=e=>e.ts?(e.ts+(e.te?'〜'+e.te:'〜')):'';
-const tshort=e=>e.ts?(+e.ts.slice(0,2))+':'+e.ts.slice(3,5)+' ':'';
+const tm=e=>e.ts?esc(e.ts+(e.te?'〜'+e.te:'〜')):'';
+const tshort=e=>e.ts?esc((+e.ts.slice(0,2))+':'+e.ts.slice(3,5)+' '):'';
 const NS=8;let PEOPLE=[],EVU=()=>{};
 const asOf=(e,d)=>(e.as&&e.as[d])||{};
 const nAs=(e,d)=>{const n=Object.values(asOf(e,d)).filter(Boolean).length;return n?' 👤'+n:''};
@@ -810,7 +931,7 @@ function msg(t){const b=document.createElement('div');b.textContent=t;b.style.cs
 function openPick(id,k){
  const o=document.createElement('div');o.id='pkm';o.dataset.pkx='1';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
  const bt='margin:4px;padding:10px 14px;border-radius:18px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:15px';
- o.innerHTML=`<div style="background:var(--card);color:var(--tx);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:70vh;overflow:auto"><b>誰を入れますか?</b><div style="margin:10px 0">${people().map(n=>`<button type="button" data-pk="${esc(n)}" data-pi="${id}|${k}" style="${bt}">${esc(n)}</button>`).join('')||'<small>まだ登録された人がいません</small>'}</div><button type="button" data-pk="" data-pi="${id}|${k}" style="${bt};width:100%">この枠を空にする</button><button type="button" data-pkx="1" style="${bt};width:100%">閉じる</button></div>`;
+ o.innerHTML=`<div style="background:var(--card);color:var(--tx);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:70vh;overflow:auto"><b>誰を入れますか?</b><div style="margin:10px 0">${people().map(n=>`<button type="button" data-pk="${esc(n)}" data-pi="${esc(id+'|'+k)}" style="${bt}">${esc(n)}</button>`).join('')||'<small>まだ登録された人がいません</small>'}</div><button type="button" data-pk="" data-pi="${esc(id+'|'+k)}" style="${bt};width:100%">この枠を空にする</button><button type="button" data-pkx="1" style="${bt};width:100%">閉じる</button></div>`;
  document.body.appendChild(o);
 }
 const cfOn=k=>!(st.cf&&st.cf.length)||st.cf.includes(k);
@@ -848,7 +969,7 @@ function calView(h,a){
  const day=`<h3 style='margin:14px 0 6px'>${D.getMonth()+1}月${D.getDate()}日(${WK[D.getDay()]})の予定</h3>`
   +(ev.map(e=>`<div class='row' style='display:block'><div style='display:flex;justify-content:space-between;gap:8px;align-items:center'><div><span style='display:inline-block;width:12px;height:12px;border-radius:3px;background:${ebg(e)};margin-right:6px'></span><b>${e.ts?`<span style='color:var(--ac)'>${tm(e)}</span> `:''}${esc(e.t)}</b><small>${enm(e)}${e.pid?'・'+esc((S.find(p=>p.id==e.pid)||{name:''}).name):''}${e.e&&e.e!==e.d?'・'+e.d.slice(5).replace('-','/')+'〜'+e.e.slice(5).replace('-','/'):''}${e.n?'<br>'+esc(e.n):''}</small></div><button class='x' data-evd='${esc(e.id)}'>🗑</button></div>${slots(e)}</div>`).join('')||"<div class='row'><small>この日の予定はありません</small></div>")+memHtml
   +'';
- const fm=`<form id='fev' style='margin-top:14px'><b>＋ この日に予定を入れる</b><div style='margin:6px 0 2px;font-size:12px;color:var(--sub)'>種類(色)を選んでください(複数OK・もう一度押すと外れます):<b id='ccn' style='color:var(--tx)'> ${st.ccs.map(i=>CATS[i][0]).join('・')}</b></div><div>${sw}</div><label>タイトル(空なら種類の名前になります)</label><input name='t' placeholder='例: ○○邸 配線' style='font-size:16px'><label>日時</label><div class='dtc'><div class='tps'><button type='button' class='chip on' data-tp=''>終日</button><button type='button' class='chip' data-tp='08:00|12:00'>午前</button><button type='button' class='chip' data-tp='13:00|17:00'>午後</button><button type='button' class='chip' data-tp='08:00|17:00'>8〜17時</button><button type='button' class='chip' data-tp='17:00|20:00'>夜</button></div><div class='dtr'><span>🕘</span><input type='time' name='ts'><i>〜</i><input type='time' name='te'></div><div class='dtr'><span>📅</span><input type='date' name='d' value='${st.cd}'><i>〜</i><input type='date' name='e' value='${st.cd}'></div></div><label>現場(なくてもOK)</label><select name='pid' style='font-size:16px'><option value=''>指定しない</option>${S.filter(p=>p.id!=='etc0').map(p=>`<option value='${esc(p.id)}'>${esc(p.name)}</option>`).join('')}</select><label>メモ</label><textarea name='n' rows='2' style='font-size:16px'></textarea><button class='btn p' style='margin-top:8px;width:100%'>予定を追加</button></form>`;
+ const fm=`<form id='fev' style='margin-top:14px'><b>＋ この日に予定を入れる</b><div style='margin:6px 0 2px;font-size:12px;color:var(--sub)'>種類(色)を選んでください(複数OK・もう一度押すと外れます):<b id='ccn' style='color:var(--tx)'> ${st.ccs.map(i=>CATS[i][0]).join('・')}</b></div><div>${sw}</div><label>タイトル(空なら種類の名前になります)</label><input name='t' placeholder='例: ○○邸 配線' style='font-size:16px'><label>日時</label><div class='dtc'><div class='tps'><button type='button' class='chip on' data-tp=''>終日</button><button type='button' class='chip' data-tp='08:00|12:00'>午前</button><button type='button' class='chip' data-tp='13:00|17:00'>午後</button><button type='button' class='chip' data-tp='08:00|17:00'>8〜17時</button><button type='button' class='chip' data-tp='17:00|20:00'>夜</button></div><div class='dtr'><span>🕘</span><input type='time' name='ts'><i>〜</i><input type='time' name='te'></div><div class='dtr'><span>📅</span><input type='date' name='d' value='${st.cd}'><i>〜</i><input type='date' name='e' value='${st.cd}'></div></div><label>現場(なくてもOK)</label><select name='pid' style='font-size:16px'><option value=''>指定しない</option>${S.filter(p=>p.id!=='etc0'&&!isArc(p)).map(p=>`<option value='${esc(p.id)}'>${esc(p.name)}</option>`).join('')}</select><label>メモ</label><textarea name='n' rows='2' style='font-size:16px'></textarea><button class='btn p' style='margin-top:8px;width:100%'>予定を追加</button></form>`;
  a.innerHTML=`<div class='sec' style='padding-top:10px'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><button class='x' data-cm='-1' style='font-size:18px;padding:8px 14px'>‹</button><div style='text-align:center'><b style='font-size:20px'>${Y}年${M}月</b><br><button class='x' data-cm='0' style='font-size:12px'>今日へ</button></div><button class='x' data-cm='1' style='font-size:18px;padding:8px 14px'>›</button></div><div style='display:grid;grid-template-columns:repeat(7,1fr);gap:3px'>${dh}${cells}</div><div style='margin:10px 0'>${lg}<div style='font-size:11px;color:var(--sub)'>色のボタンを押すと、その種類だけに絞れます(複数OK・もう一度押すと外れます)</div></div>${day}${fm}</div>`;
 }
 document.addEventListener('click',e=>{
@@ -876,13 +997,13 @@ document.addEventListener('submit',e=>{
 if(typeof CLOUD!=='undefined'&&CLOUD){
  document.head.insertAdjacentHTML('beforeend','<style>body.na [data-evd]{display:none!important}</style>');
  claude.use('db').then(fs=>{
-  EVW=ev=>fs.collection('events').doc(String(ev.id)).set(ev).catch(()=>{});
-  EVD=id=>fs.collection('events').doc(String(id)).delete().catch(()=>{});
-  EVU=ups=>ups.forEach(u=>fs.collection('events').doc(String(u[0])).update({[u[1]]:u[2]===null?firebase.firestore.FieldValue.delete():u[2]}).catch(()=>{}));
+  EVW=ev=>fs.collection('events').doc(String(ev.id)).set(ev).catch(e=>syncErr(e));
+  EVD=id=>fs.collection('events').doc(String(id)).delete().catch(e=>syncErr(e));
+  EVU=ups=>ups.forEach(u=>fs.collection('events').doc(String(u[0])).update({[u[1]]:u[2]===null?firebase.firestore.FieldValue.delete():u[2]}).catch(e=>syncErr(e)));
   window.regPerson=()=>{const n=me0();if(!n||!window.MYUID)return;fs.collection('people').doc(window.MYUID).set({n:n,t:new Date().toISOString()}).catch(()=>{})};
   window.regPerson();
-  fs.collection('people').onSnapshot(q=>{PEOPLE=q.docs.map(x=>String(x.data().n||'').slice(0,30)).filter(Boolean);const ae=document.activeElement;if(st.t==='cal'&&!st.pid&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById('pkm'))render()},()=>{});
-  fs.collection('events').onSnapshot(s=>{EV=s.docs.map(x=>x.data()).filter(e=>okId(e.id));saveEv();const ae=document.activeElement;if(st.t==='cal'&&!st.pid&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()},()=>{});
+  fs.collection('people').onSnapshot(q=>{PEOPLE=q.docs.map(x=>String(x.data().n||'').slice(0,30)).filter(Boolean);if(st.t==='cal'&&!st.pid&&!document.getElementById('pkm'))paintLater()},()=>{});
+  fs.collection('events').onSnapshot(s=>{EV=s.docs.map(x=>cleanE(x.data())).filter(Boolean);if(st.t==='cal'&&!st.pid)paintLater()},()=>{});
  });
 }
 </script>
@@ -897,7 +1018,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.textContent='ver 12/21-BB';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.textContent='ver 12/26-D';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;color:rgba(255,255,255,.75);z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
@@ -916,13 +1037,13 @@ function watchFiles(pid){
  if(FL.pid===String(pid)&&FL.un)return;
  stopFL();FL.pid=String(pid);
  FL.un=fsx().collection('files').where('pid','==',String(pid)).onSnapshot(s=>{
-  FL.items=s.docs.map(d=>d.data()).filter(f=>okId(f.id)&&okId(f.pid)&&(!f.th||/^data:image\//.test(f.th))).sort((a,b)=>a.t<b.t?1:-1);
-  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
-  if(document.getElementById('fvm'))return;render();
+  FL.items=s.docs.map(d=>d.data()).filter(f=>okId(f.id)&&okId(f.pid)&&(!f.th||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f.th))).sort((a,b)=>a.t<b.t?1:-1);
+  if(document.getElementById('fvm'))return;paintLater();
  },()=>{});
 }
 const readURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('読み込めません'));r.readAsDataURL(f)});
 function shrink(f,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('画像を開けません'))};im.src=u})}
+const TO=p=>Promise.race([p,new Promise(r=>setTimeout(r,20000))]);
 async function upFiles(p,list,kind,cat){
  const say=t=>{const m=document.getElementById('xmsg');if(m)m.textContent=t};
  const db=CLOUDX?fsx():null;let i=0;
@@ -932,10 +1053,9 @@ async function upFiles(p,list,kind,cat){
    if(/^image\//.test(mime)){data=await shrink(f,kind==='photo'?1600:2000,kind==='photo'?.8:.82);th=await shrink(f,360,.7);mime='image/jpeg'}
    else{if(f.size>10*1024*1024){say('「'+f.name+'」は10MBを超えるため入れられません');continue}data=await readURL(f);if(!mime){mime='application/octet-stream'}}
    if(!CLOUDX){const lid=Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:me0(),uid:'',t:new Date().toISOString(),data:data}));continue}
-   const id=Date.now()+'_'+Math.random().toString(36).slice(2,6),CH=700000,n=Math.ceil(data.length/CH),b=db.batch();
-   for(let k=0;k<n;k++)b.set(db.collection('fchunks').doc(id+'_'+k),{fid:id,i:k,d:data.slice(k*CH,(k+1)*CH)});
-   const TO=p=>Promise.race([p,new Promise(r=>setTimeout(r,20000))]);
-   await TO(b.commit());
+   const id=Date.now()+'_'+Math.random().toString(36).slice(2,6),CH=700000,n=Math.ceil(data.length/CH);
+   for(let g=0;g<n;g+=8){const b=db.batch();for(let k=g;k<Math.min(n,g+8);k++)b.set(db.collection('fchunks').doc(id+'_'+k),{fid:id,i:k,d:data.slice(k*CH,(k+1)*CH)});
+   await TO(b.commit())}
    await TO(db.collection('files').doc(id).set({id:id,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),n:n,th:th,by:me0(),uid:window.MYUID||'',t:new Date().toISOString()}));
   }catch(e){say('失敗しました: '+(e.message||e));return}
  }
@@ -952,7 +1072,10 @@ async function openFV(id){
   let data;if(CLOUDX){const s=await fsx().collection('fchunks').where('fid','==',id).get();data=s.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(x=>x.d).join('')}else{const r=await lreq('readonly',os=>os.get(id));data=r&&r.data||''}
   const b=document.getElementById('fvb');if(!b)return;
   if(/^image\//.test(f.mime)&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(data)){b.innerHTML='<img src="'+data+'" style="max-width:100%;max-height:78vh">'}else if(/^image\//.test(f.mime)){b.textContent='この画像は表示できません'}
-  else{const bl=await (await fetch(data)).blob(),u=URL.createObjectURL(bl);b.innerHTML='<div style="font-size:40px">📄</div><a href="'+u+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:10px;padding:12px 22px;border-radius:10px;background:#2f8f6b;color:#fff;text-decoration:none;font-size:16px">開く</a><a href="'+u+'" download="'+esc(f.name)+'" style="display:inline-block;margin:10px;padding:12px 22px;border-radius:10px;background:#fff;color:#222;text-decoration:none;font-size:16px">保存</a>'}
+  else{/* 中身がプログラムとして動かないよう、PDF以外は「保存」だけにする */
+   const k=data.indexOf(';base64,');if(k<0)throw new Error('形式');const bs=atob(data.slice(k+8)),u8=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u8[i]=bs.charCodeAt(i);
+   const pdf=u8[0]===37&&u8[1]===80&&u8[2]===68&&u8[3]===70,u=URL.createObjectURL(new Blob([u8],{type:pdf?'application/pdf':'application/octet-stream'}));
+   b.innerHTML='<div style="font-size:40px">📄</div>'+(pdf?'<a href="'+u+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:10px;padding:12px 22px;border-radius:10px;background:#2f8f6b;color:#fff;text-decoration:none;font-size:16px">開く</a>':'')+'<a href="'+u+'" download="'+esc(f.name)+'" style="display:inline-block;margin:10px;padding:12px 22px;border-radius:10px;background:#fff;color:#222;text-decoration:none;font-size:16px">保存</a>'}
  }catch(e){const b=document.getElementById('fvb');if(b)b.textContent='読み込めませんでした'}
 }
 async function delFile(id){
@@ -1024,6 +1147,7 @@ function bigIn(){
  if(!me){msg('名前の登録が必要です。登録画面を出します');setTimeout(()=>{try{localStorage.removeItem('wk-ok')}catch(e){}location.reload()},1200);return}
  const p=S.find(x=>x.id===st.pid);if(!p)return;p.visits=p.visits||[];
  if(p.visits.some(v=>!v.out&&v.uid&&v.uid===window.MYUID)){msg('すでにこの現場に入場中です');return}
+ const ot=window.mine&&window.mine()[0];if(ot){msg('「'+(ot.v.site||ot.p.name)+'」に入場中です。先に退場してください');return}
  const m=(p.members||[]).find(x=>x.n===me),v={id:Date.now(),n:me,g:m&&m.g||'',in:new Date().toISOString(),out:null,uid:window.MYUID||''};
  p.visits.unshift(v);stamp(p,v,'in');save();render();msg(me+'さん 入場しました '+hm(v.in));
 }
@@ -1036,16 +1160,16 @@ function bigOut(){
 function openVE(id){
  let V=null,P=null;S.forEach(p=>(p.visits||[]).forEach(v=>{if(String(v.id)===String(id)){V=v;P=p}}));if(!V)return;
  const o=document.createElement('div');o.id='vem';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
- o.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:16px;padding:18px;width:100%;max-width:360px"><b>入退場の時刻を直す</b><div style="font-size:13px;color:var(--sub);margin:4px 0 8px">${esc(V.n)}・${esc(P.name)}</div><label>入場</label><input type="datetime-local" id="vei" value="${lv(V.in)}" style="font-size:16px"><label>退場(空にすると入場中に戻ります)</label><input type="datetime-local" id="veo" value="${V.out?lv(V.out):''}" style="font-size:16px"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-vec="1" class="btn" style="flex:1">キャンセル</button><button type="button" data-ves="${id}" class="btn p" style="flex:1">保存</button></div></div>`;
+ o.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:16px;padding:18px;width:100%;max-width:360px"><b>入退場の時刻を直す</b><div style="font-size:13px;color:var(--sub);margin:4px 0 8px">${esc(V.n)}・${esc(P.name)}</div><label>入場</label><input type="datetime-local" id="vei" value="${lv(V.in)}" style="font-size:16px"><label>退場(空にすると入場中に戻ります)</label><input type="datetime-local" id="veo" value="${V.out?lv(V.out):''}" style="font-size:16px"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" data-vec="1" class="btn" style="flex:1">キャンセル</button><button type="button" data-ves="${esc(id)}" class="btn p" style="flex:1">保存</button></div></div>`;
  document.body.appendChild(o);
 }
 function saveVE(id){
- const i=document.getElementById('vei').value,ou=document.getElementById('veo').value;if(!i)return;
- S.forEach(p=>(p.visits||[]).forEach(v=>{if(String(v.id)===String(id)){v.in=new Date(i).toISOString();v.out=ou?new Date(ou).toISOString():null;if(v.out&&v.out<v.in){msg('退場が入場より前です');return}}}));
+ const i=document.getElementById('vei').value,ou=document.getElementById('veo').value;if(!i)return;if(ou&&new Date(ou)<new Date(i)){msg('退場が入場より前です');return}
+ S.forEach(p=>(p.visits||[]).forEach(v=>{if(String(v.id)===String(id)){v.in=new Date(i).toISOString();v.out=ou?new Date(ou).toISOString():null}}));
  save();const m=document.getElementById('vem');if(m)m.remove();render();
 }
 /* ---- CSV ---- */
-const csvc=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+const csvc=x=>{let v=String(x==null?'':x);if(typeof x==='string'&&/^[=+\-@\t\r]/.test(v))v="'"+v;/* Excelで式として動かないように */return '"'+v.replace(/"/g,'""')+'"'};
 function csvText(mk,pf){
  const rows=[['日付','名前','現場','入場','退場','滞在(分)','早出(分)','残業(分)','メモ']],per={};
  const all=[];S.forEach(p=>(p.visits||[]).forEach(v=>{if(v.in&&ld(v.in).slice(0,7)===mk&&(!pf||v.n===pf))all.push({p:p,v:v})}));
@@ -1120,15 +1244,16 @@ render=function(){R0();try{extRender()}catch(e){console.log(e)}};
 const LM={};
 function needMonth(mk){if(!CLOUDX||!window.loadMonth)return false;const cut=ymd(new Date(Date.now()-62*864e5)).slice(0,7);return mk<=cut&&!LM[mk]}
 function ensureMonth(mk){if(!needMonth(mk))return;LM[mk]=1;window.loadMonth(mk).then(()=>render()).catch(()=>{LM[mk]=0})}
-let LASTERR=0;window.syncErr=e=>{if(Date.now()-LASTERR<8000)return;LASTERR=Date.now();msg(e&&e.code==='permission-denied'?'保存できませんでした(権限がありません)':'保存できませんでした。電波を確認してください')};
+let LASTERR=0;window.syncErr=e=>{if(Date.now()-LASTERR<8000)return;LASTERR=Date.now();msg(e&&e.code==='permission-denied'?'保存できませんでした(権限がありません)':e&&e.code==='resource-exhausted'?'Firebaseの今日の無料枠を使い切りました。管理者に知らせてください':e&&e.code==='invalid-argument'?'データが大きすぎて保存できませんでした':'保存できませんでした。電波を確認してください')};
 (function(){const upd=()=>{let b=document.getElementById('offb');if(navigator.onLine!==false){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='offb';b.style.cssText='position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:60;background:#b45309;color:#fff;text-align:center;padding:6px 8px;font-size:12px';b.textContent='📴 電波がありません。記録は端末に残り、つながると自動で送られます';document.body.appendChild(b)}};window.addEventListener('offline',upd);window.addEventListener('online',upd);upd()})();
 function adminBox(){
  const a=$('#app');if(!a||!CLOUDX||!ADM())return;
  const d=document.createElement('div');d.className='sec';
- d.innerHTML="<h3>💾 バックアップ(管理者)</h3><div class='row' style='display:block'><button class='btn p' id='bkb' style='width:100%'>全データを保存(JSON)</button><label class='btn' style='display:block;margin-top:8px;text-align:center'>バックアップから戻す<input type='file' id='bkr' accept='.json,application/json' hidden></label><small>案件・入退場・予定・メンバー・金額を保存します。写真と書類の中身は含まれません。月に1回の保存がおすすめです。</small></div>";
+ d.innerHTML=`<h3>💾 バックアップ(管理者)</h3><div class='row' style='display:block'><small style='margin-bottom:8px'>${bkInfo()}</small><button type='button' class='btn p' id='bkz' style='width:100%'>写真・資料もまとめて保存(ZIP)</button><button type='button' class='btn' id='bkb' style='width:100%;margin-top:8px;text-align:center'>文字のデータだけ保存(軽い)</button><label class='btn' style='display:block;margin-top:8px;text-align:center'>バックアップから戻す<input type='file' id='bkr' accept='.json,.zip,application/json,application/zip' hidden></label><small style='margin-top:8px'>月に1回、ZIPの保存がおすすめです。保存したファイルは、Googleドライブと会社のパソコンなど2か所に置くと安心です。</small></div>`;
  a.appendChild(d);
+ document.getElementById('bkz').onclick=()=>zipOut('全データ',S.slice(),null);
  document.getElementById('bkb').onclick=async()=>{try{msg('保存の準備中…');await doBackup()}catch(e){msg('保存できませんでした: '+(e.message||e))}};
- document.getElementById('bkr').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>askRestore(r.result);r.readAsText(f)};
+ document.getElementById('bkr').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){zipIn(f);return}const r=new FileReader();r.onload=()=>askRestore(r.result);r.readAsText(f)};
 }
 async function doBackup(){
  const db=fsx(),out={app:'wakayama',v:1,t:new Date().toISOString(),cols:{}};
@@ -1138,12 +1263,12 @@ async function doBackup(){
 function askRestore(txt){
  let o;try{o=JSON.parse(txt)}catch(e){msg('このファイルは読み込めません');return}
  if(!o||o.app!=='wakayama'||!o.cols){msg('電気管理アプリのバックアップではありません');return}
- const n=Object.keys(o.cols).map(k=>k+' '+o.cols[k].length+'件').join('・');
+ const RC=['projects','visits','events','people','files','finance'].filter(k=>Array.isArray(o.cols[k])),n=RC.map(k=>k+' '+o.cols[k].length+'件').join('・');
  const w=document.createElement('div');w.id='rsm';w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px';
- w.innerHTML='<div style="background:#fff;color:#222;border-radius:18px;padding:24px 20px;width:100%;max-width:340px;text-align:center"><div style="font-size:34px">♻️</div><div style="font-size:18px;font-weight:800;margin:6px 0">バックアップから戻しますか?</div><div style="font-size:13px;color:#666;margin-bottom:6px">'+(o.t||'').slice(0,10)+' の保存<br>'+n+'</div><div style="font-size:13px;color:#d33;margin-bottom:16px">同じ番号のデータは上書きされます。</div><div style="display:flex;gap:10px"><button type="button" id="rsn" style="flex:1;padding:14px;border-radius:12px;border:1px solid #ccc;background:#fff;color:#222;font-size:16px">やめる</button><button type="button" id="rsy" style="flex:1;padding:14px;border-radius:12px;border:0;background:#2f8f6b;color:#fff;font-size:16px;font-weight:800">戻す</button></div></div>';
+ w.innerHTML='<div style="background:#fff;color:#222;border-radius:18px;padding:24px 20px;width:100%;max-width:340px;text-align:center"><div style="font-size:34px">♻️</div><div style="font-size:18px;font-weight:800;margin:6px 0">バックアップから戻しますか?</div><div style="font-size:13px;color:#666;margin-bottom:6px">'+esc(String(o.t||'').slice(0,10))+' の保存<br>'+n+'</div><div style="font-size:13px;color:#d33;margin-bottom:16px">同じ番号のデータは上書きされます。</div><div style="display:flex;gap:10px"><button type="button" id="rsn" style="flex:1;padding:14px;border-radius:12px;border:1px solid #ccc;background:#fff;color:#222;font-size:16px">やめる</button><button type="button" id="rsy" style="flex:1;padding:14px;border-radius:12px;border:0;background:#2f8f6b;color:#fff;font-size:16px;font-weight:800">戻す</button></div></div>';
  document.body.appendChild(w);
  document.getElementById('rsn').onclick=()=>w.remove();
- document.getElementById('rsy').onclick=async()=>{w.remove();try{const db=fsx();let b=db.batch(),c=0,t=0;for(const k of Object.keys(o.cols)){for(const x of o.cols[k]){b.set(db.collection(k).doc(x.id),x.d);c++;t++;if(c>=400){await b.commit();b=db.batch();c=0}}}if(c)await b.commit();msg('戻しました('+t+'件)')}catch(e){msg('戻せませんでした: '+(e.message||e))}};
+ document.getElementById('rsy').onclick=async()=>{w.remove();try{const db=fsx();let b=db.batch(),c=0,t=0;for(const k of RC){for(const x of o.cols[k]){if(!x||!okId(x.id)||!x.d||typeof x.d!=='object')continue;b.set(db.collection(k).doc(x.id),x.d);c++;t++;if(c>=400){await b.commit();b=db.batch();c=0}}}if(c)await b.commit();msg('戻しました('+t+'件)')}catch(e){msg('戻せませんでした: '+(e.message||e))}};
 }
 function hbar(p){
  const o=document.getElementById('hbar');if(o)o.remove();
@@ -1168,7 +1293,7 @@ function extRender(){
   if(st.tab==='photos')photosUI(p);else if(st.tab==='docs')docsUI(p);else if(st.tab==='visits')visitsExt(p);
   if(st.tab==='home'||st.tab==='visits')topIO(p);else{const t0=document.getElementById('topio');if(t0)t0.remove()}hbar(p);
   return}
- if(st.t==='list'){adminBox()}else if(st.t==='today')dailyUI();else if(st.t==='att'){ensureMonth(st.day.slice(0,7));attExt()}else if(st.t==='cal'){ensureMonth((st.cd||'').slice(0,7))}
+ if(st.t==='list'){if(!yOn()){adminBox();devBox()}}else if(st.t==='today')dailyUI();else if(st.t==='att'){ensureMonth(st.day.slice(0,7));attExt()}else if(st.t==='cal'){ensureMonth((st.cd||'').slice(0,7))}
 }
 document.addEventListener('click',e=>{
 const TR='[data-del],[data-rd],[data-bd],[data-gd],[data-md],[data-pd],[data-vd],#dp,[data-evd],[data-fd],[data-vdd],[data-ld],[data-lda]';
@@ -1280,5 +1405,214 @@ document.addEventListener('click',e=>{
  const v=e.target.closest&&e.target.closest('[data-mapv]');
  if(v&&p&&okMap(p.mp)){e.stopPropagation();const w=document.createElement('div');w.id='mpv';w.innerHTML='<div class="bar"><button data-z="1">－</button><button data-z="2">＋</button><button data-z="x">閉じる</button></div><div class="sc"><img src="'+p.mp+'" alt="地図"></div>';document.body.appendChild(w);let z=1;w.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.z==='x')w.remove();else{z=Math.max(1,Math.min(4,z+(b.dataset.z==='2'?.5:-.5)));w.querySelector('img').style.width=(z*100)+'%'}}}
 },true);
+</script>
+<style>
+#clk{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;height:32px;display:flex;align-items:center;justify-content:center;gap:12px;background:#17231e;color:#fff;font-size:15px;letter-spacing:.03em;white-space:nowrap}
+#clk b{color:#e6c88f;font-size:17px;font-variant-numeric:tabular-nums}
+header{top:calc(env(safe-area-inset-top,0px) + 32px)!important}
+.ybar{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 6px;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.ybar button{flex:none;border:1px solid #d9dedb;background:#fff;color:#17231e;border-radius:4px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.ybar button small{font-size:11px;color:var(--sub);margin-left:4px}
+.ybar button.on{background:#17231e;color:#fff;border-color:#17231e;box-shadow:inset 0 -2px 0 #b8975a}.ybar button.on small{color:#e6c88f}
+.ymb{margin:2px 12px 8px;background:#fff;border:1px solid #d9dedb;border-radius:4px;padding:8px}
+.ymb>div{font-size:12px;font-weight:800;color:#8a6d36;margin-bottom:6px}.ymb>div small{color:var(--sub);margin-left:6px}
+.ymg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.ymg button{border:1px solid #d9dedb;background:#fff;border-radius:3px;height:42px;padding:0;font-size:13px;line-height:1.15;color:#17231e}
+.ymg small{display:block;font-size:10px;color:#8a6d36}.ymg button.z{color:#b4bcb8;background:#f7f8f7}.ymg button.z small{color:#c4cac7}
+.ymg button.on{background:#1f8a65;color:#fff;border-color:#1f8a65}.ymg button.on small{color:#fff}
+.yyg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.yyg button{border:1px solid #d9dedb;background:#fff;color:#17231e;border-radius:3px;min-height:46px;padding:4px;font-size:13.5px;line-height:1.25}.yyg small{display:block;font-size:10.5px;color:#8a6d36}.yyg button.on{background:#17231e;color:#fff;border-color:#17231e}.yyg button.on small{color:#e6c88f}
+.ybar button{padding:8px 11px}
+.mgh{display:flex;align-items:baseline;gap:8px;margin:12px 12px 6px;font-size:15px;font-weight:800;color:#17231e;border-left:4px solid #b8975a;padding-left:8px}.mgh small{color:var(--sub);font-size:12px}
+.mg .grid{padding-bottom:6px}
+.pemp{text-align:center;color:var(--sub);padding:36px 12px;font-size:13px}
+.yft{padding:14px 12px 24px}.yft>small{display:block;font-size:12px;color:var(--sub);margin:4px 2px 14px}
+#arcb{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f4efe4;border-bottom:1px solid #b8975a;font-size:13px;color:#17231e}
+#arcb>div{flex:1}#arcb small{display:block;font-size:11.5px;color:#6b5a35}#arcb button{border:0;border-radius:4px;background:#17231e;color:#fff;padding:9px 12px;font-size:12.5px;white-space:nowrap}
+body.arc #topio{display:none!important}
+body.ro #app form,body.ro #app label.btn,body.ro #app .dadd,body.ro #app .ddrop,body.ro .hcv,body.ro #hbar,body.ro #stbar,body.ro [data-done],body.ro [data-del],body.ro [data-tcol],body.ro [data-vo],body.ro [data-up],body.ro [data-mapx],body.ro [data-gadd],body.ro #g2,body.ro #g3{display:none!important}
+body.ro #hst{pointer-events:none;-webkit-appearance:none;appearance:none}
+#zpm{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.zc{background:#fff;color:#222;border-radius:8px;padding:20px;width:100%;max-width:350px;max-height:85vh;overflow:auto}
+#zt{font-size:17px}#zs{font-size:14px;line-height:1.7;margin:10px 0 16px}#zb{display:grid;gap:8px}#zb .btn{text-align:center;border-radius:4px}.zw{color:#d33;margin-top:8px;font-size:13px}
+#app:not(.fx)>*{animation:none!important}
+.dvr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}.dvr>div{flex:1;min-width:0}.dvr button{border:0;border-radius:4px;padding:9px 12px;font-size:13px;background:#eceff0;color:#17231e}.dvr button.g{background:#1f8a65;color:#fff}
+.dvw{display:block;width:calc(100% - 24px);margin:4px 12px 8px;border:0;border-radius:4px;background:#b45309;color:#fff;padding:11px;font-size:14px}
+.sck{font-size:13px;line-height:1.7;margin-top:8px}.sck .ng{color:#d33}.sck .k{color:#1f8a65}
+</style>
+<script>
+/* ===== 年度・月ごとの現場 と 写真込みバックアップ ===== */
+const PSAN=s=>String(s==null?'':s).replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,60)||'名称なし';
+const sld=d=>String(d||'').replace(/-/g,'/');
+document.addEventListener('click',e=>{
+ let b;const top=()=>{render()};
+ if(e.target.closest('[data-ynow]')){st.pg=false;st.ys=[];st.ms=[];top();return}
+ if(e.target.closest('[data-ypast]')){st.pg=!st.pg;st.ys=[];st.ms=[];top();return}
+ if(b=e.target.closest('[data-fy]')){const y=b.dataset.fy,i=st.ys.indexOf(y);if(i>=0){st.ys.splice(i,1);st.ms=st.ms.filter(m=>fyOf(m+'-01')!==y)}else st.ys.push(y);top();return}
+ if(b=e.target.closest('[data-ym]')){const m=b.dataset.ym,i=st.ms.indexOf(m);if(i>=0)st.ms.splice(i,1);else st.ms.push(m);top();return}
+ if(e.target.closest('[data-yzip]')){
+  const all=!st.ys.length,ys=sY().filter(y=>/^\d{4}$/.test(y)).sort(),mk=[];ys.forEach(y=>{const mine=st.ms.filter(m=>fyOf(m+'-01')===y);(mine.length?mine:fyMonths(y)).forEach(m=>mk.push(m))});
+  zipOut(all?'全年度':ys.map(y=>{const mine=st.ms.filter(m=>fyOf(m+'-01')===y).sort();return y+'年度'+(mine.length?'_'+mine.map(m=>+m.slice(5)+'月').join('_'):'')}).join('と')||'日付なし',S.filter(ySel),mk);return}
+ const p=st.pid&&S.find(x=>x.id===st.pid);if(!p||!ADM())return;
+ if(e.target.closest('[data-reopen]')){p.status='進行中';save();render();msg('進行中に戻しました。「今の現場」に出ます');return}
+ if(e.target.closest('[data-arcnow]')){p.arc=1;save();render();msg(fyL(finFY(p))+'へ移しました')}
+});
+/* 今日の日付と時計 */
+(function(){
+ const c=document.createElement('div');c.id='clk';c.innerHTML='<span></span><b></b>';document.body.insertBefore(c,document.body.firstChild);
+ const a=c.firstChild,b=c.lastChild;let day='';
+ const tick=()=>{const d=new Date(),k=ymd(d);a.textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日('+WK[d.getDay()]+')';b.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  if(day&&day!==k&&!st.pid&&st.t==='list')render();day=k;setTimeout(tick,1000-d.getMilliseconds())};tick();
+})();
+/* 終わって移った現場は、管理者以外は見るだけ */
+const roNow=()=>{if(!st.pid||ADM())return false;const p=S.find(x=>x.id===st.pid);return !!p&&isArc(p)};
+const ROQ='[data-done],[data-del],[data-tcol],[data-cvedit],[data-bin],[data-bout],[data-vo],[data-up],[data-mapx],[data-gadd],[data-stv],#g2,#g3';
+['submit','change','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(roNow()){e.preventDefault();e.stopPropagation()}},true));
+window.addEventListener('click',e=>{if(roNow()&&e.target.closest&&e.target.closest(ROQ)){e.preventDefault();e.stopPropagation()}},true);
+const LPV={};
+const R2=render;let NK='';render=function(){
+ if(st.pid&&!S.some(x=>x.id===st.pid))st.pid=null;
+ const k=[st.t,st.pid,st.tab].join('|');$('#app').classList.toggle('fx',k!==NK);NK=k;R2();
+ const p=st.pid&&S.find(x=>x.id===st.pid),ar=!!p&&isArc(p);
+ document.body.classList.toggle('arc',ar);document.body.classList.toggle('ro',roNow());
+ const o=document.getElementById('arcb');if(o)o.remove();
+ if(!p)return;
+ if(CLOUDX&&window.loadPid&&(ar||st.tab==='visits')&&!LPV[p.id]){LPV[p.id]=1;window.loadPid(p.id).catch(()=>{LPV[p.id]=0})}
+ if(p.status!=='完工'||st.tab!=='home')return;
+ const d=document.createElement('div');d.id='arcb';
+ if(ar)d.innerHTML=`<div>📁 <b>${esc(fyL(finFY(p)))}の現場</b><small>${ADM()?'':'見るだけの画面です。直すときは管理者に頼んでください'}</small></div>${ADM()?"<button type='button' data-reopen='1'>進行中に戻す</button>":''}`;
+ else{const n=arcLeft(p);d.innerHTML=`<div>✅ <b>完工 ${esc(sld(finD(p)))}</b><small>${n>0?'あと'+n+'日で「今の現場」から'+esc(fyL(finFY(p)))+'へ自動で移ります':'入場中の人が退場すると'+esc(fyL(finFY(p)))+'へ移ります'}</small></div>${ADM()?"<button type='button' data-arcnow='1'>今すぐ移す</button>":''}`}
+ $('#app').insertBefore(d,$('#app').firstChild);
+};
+/* ---- ZIP(圧縮なし) ---- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipNew(){
+ const body=[],cen=[];let off=0,n=0;const te=new TextEncoder(),used={},d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm2=(d.getHours()<<11)|(d.getMinutes()<<5);
+ return{add(name,data){
+   const m=/^(.*?)(\.[^.\/]*)?$/.exec(name);let nm=name,i=2;while(used[nm])nm=m[1]+'('+(i++)+')'+(m[2]||'');used[nm]=1;
+   const u=typeof data==='string'?te.encode(data):data,b=te.encode(nm),c=crc32(u);
+   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,tm2,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,b.length,true);
+   body.push(h.buffer,b,new Blob([u]));
+   const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(12,tm2,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,u.length,true);e.setUint32(24,u.length,true);e.setUint16(28,b.length,true);e.setUint32(42,off,true);
+   cen.push(e.buffer,b);off+=30+b.length+u.length;n++;return nm},
+  end(){const cs=cen.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...body,...cen,e.buffer],{type:'application/zip'})}};
+}
+async function zipOpen(f){
+ const bad=()=>new Error('このZIPは読み込めません'),tail=new DataView(await f.slice(Math.max(0,f.size-65557)).arrayBuffer());let i=tail.byteLength-22;
+ while(i>=0&&tail.getUint32(i,true)!==0x06054b50)i--;if(i<0)throw bad();
+ const cnt=tail.getUint16(i+10,true),cs=tail.getUint32(i+12,true),co=tail.getUint32(i+16,true),c=new DataView(await f.slice(co,co+cs).arrayBuffer()),td=new TextDecoder(),M={};let q=0;
+ for(let k=0;k<cnt;k++){if(c.getUint32(q,true)!==0x02014b50)throw bad();const nl=c.getUint16(q+28,true),nm=td.decode(new Uint8Array(c.buffer,q+46,nl));M[nm]={m:c.getUint16(q+10,true),c:c.getUint32(q+16,true),s:c.getUint32(q+24,true),o:c.getUint32(q+42,true)};q+=46+nl+c.getUint16(q+30,true)+c.getUint16(q+32,true)}
+ return{names:Object.keys(M),async read(nm){const e=M[nm];if(!e)throw new Error('ファイルがありません: '+nm);if(e.m!==0)throw new Error('アプリで保存したZIPをそのまま選んでください');const h=new DataView(await f.slice(e.o,e.o+30).arrayBuffer()),s=e.o+30+h.getUint16(26,true)+h.getUint16(28,true),u=new Uint8Array(await f.slice(s,s+e.s).arrayBuffer());if(crc32(u)!==e.c)throw new Error('ファイルが壊れています: '+nm);return u}};
+}
+/* ---- 書き出し ---- */
+const PART=100*1048576;
+function zbox(){
+ const w=document.createElement('div');w.id='zpm';w.innerHTML="<div class='zc'><b id='zt'></b><div id='zs'></div><div id='zb'></div></div>";document.body.appendChild(w);
+ return{t:x=>{w.querySelector('#zt').textContent=x},s:x=>{w.querySelector('#zs').innerHTML=x},b:l=>{const z=w.querySelector('#zb');z.innerHTML='';l.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='btn'+(x[2]?' p':'');b.textContent=x[0];b.onclick=x[1];z.appendChild(b)})},x:()=>w.remove()};
+}
+const visOf=async id=>(await fsx().collection('visits').where('pid','in',[id,String(id)]).get()).docs.map(d=>d.data());
+async function fileBytes(f){
+ const c=(await fsx().collection('fchunks').where('fid','==',f.id).get()).docs.map(d=>d.data()).sort((a,b)=>a.i-b.i);
+ if(!c.length||(f.n&&c.length!==f.n))throw new Error('中身がそろっていません');
+ const s=c.map(x=>x.d).join(''),k=s.indexOf(';base64,');if(k<0)throw new Error('形式が違います');
+ const b=atob(s.slice(k+8)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;
+}
+function viewHTML(title,L){
+ const E=esc,href=p=>E(p.split('/').map(encodeURIComponent).join('/'));
+ return '<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(title)+'</title><style>body{font-family:sans-serif;max-width:900px;margin:auto;padding:16px;color:#17231e}section{border-top:3px solid #b8975a;margin:28px 0;padding-top:8px}img{width:150px;height:110px;object-fit:cover;margin:3px}td,th{border:1px solid #ccc;padding:4px 8px;font-size:14px}table{border-collapse:collapse}li{margin:4px 0;white-space:pre-wrap}</style><h1>'+E(title)+'</h1>'+L.map(o=>{const p=o.p,ph=o.f.filter(x=>x.f.kind==='photo'),dc=o.f.filter(x=>x.f.kind!=='photo');return '<section><h2>'+E(p.name)+'</h2><p>'+E(p.addr||'')+'<br>'+E(p.status)+'・着工 '+E(sld(p.start))+'・完工 '+E(p.status==='完工'?sld(finD(p)):'-')+'</p>'+((p.reports||[]).length?'<h3>報告</h3><ul>'+p.reports.map(r=>'<li>'+E(sld(r.d))+' '+E(r.t)+'</li>').join('')+'</ul>':'')+((p.tasks||[]).length?'<h3>工程</h3><ul>'+p.tasks.map(t=>'<li>'+E(sld(t.s))+'〜'+E(sld(t.e))+' '+E(t.n)+(t.done?'(完了)':'')+'</li>').join('')+'</ul>':'')+(o.v.length?'<h3>入退場</h3><table><tr><th>日付</th><th>名前</th><th>入場</th><th>退場</th></tr>'+o.v.map(v=>'<tr><td>'+E(ld(v.in))+'</td><td>'+E(v.n)+'</td><td>'+hm(v.in)+'</td><td>'+(v.out?hm(v.out):'')+'</td></tr>').join('')+'</table>':'')+(dc.length?'<h3>資料</h3><ul>'+dc.map(x=>'<li><a href="'+href(x.path)+'">'+E((x.f.cat||'未分類')+' / '+x.f.name)+'</a></li>').join('')+'</ul>':'')+(ph.length?'<h3>写真</h3>'+ph.map(x=>'<a href="'+href(x.path)+'"><img loading="lazy" src="'+href(x.path)+'"></a>').join(''):'')+'</section>'}).join('')+'</html>';
+}
+async function zipOut(title,PL,mks){
+ if(!ADM()||!CLOUDX||document.getElementById('zpm'))return;
+ const z=zbox(),db=fsx();let stop=false,lost=[];z.t('💾 '+title+'を保存');z.s('写真と資料を数えています…');z.b([['やめる',()=>{stop=true;z.x()}]]);
+ try{
+  const items=[],none=[];
+  for(const p of PL){const fs=(await db.collection('files').where('pid','==',String(p.id)).get()).docs.map(d=>d.data());if(stop)return;if(!fs.length)none.push(p);fs.sort((a,b)=>a.t<b.t?-1:1).forEach(f=>items.push({p:p,f:f}))}
+  const parts=[[]];let sz=0;items.forEach(x=>{const n=x.f.size||0;if(sz&&sz+n>PART){parts.push([]);sz=0}parts[parts.length-1].push(x);sz+=n});
+  const mb=items.reduce((s,x)=>s+(x.f.size||0),0)/1048576;
+  const run=async k=>{
+   const its=parts[k],zp=zipNew(),mp=new Map(),g=p=>{if(!mp.has(p))mp.set(p,{p:p,f:[],v:[]});return mp.get(p)};
+   if(!k)none.forEach(g);
+   const bin={};let i=0;
+   for(const x of its){if(stop)return;i++;g(x.p);z.s('まとめています '+(k+1)+'/'+parts.length+'個目<br>写真・資料 '+i+'/'+its.length+'<br><small>画面を閉じないでください</small>');
+    const f=x.f,dir=PSAN(x.p.name)+'_'+x.p.id+'/'+(f.kind==='photo'?'写真/'+ld(f.t)+'_'+PSAN(f.by||'')+'_'+f.id+'.jpg':'資料/'+PSAN(f.cat||'未分類')+'/'+PSAN(f.name));
+    let path;try{path=zp.add(dir,await fileBytes(f))}catch(e){if(e&&e.code)throw e;lost.push(x.p.name+' / '+f.name);continue}
+    bin[f.id]=path;g(x.p).f.push({f:f,path:path})}
+   const L=[...mp.values()],C={projects:[],visits:[],files:[]};
+   for(const o of L){if(stop)return;o.v=(await visOf(o.p.id)).sort((a,b)=>a.in<b.in?-1:1);const q=JSON.parse(JSON.stringify(o.p));delete q.photos;delete q.visits;delete q.money;C.projects.push({id:String(q.id),d:q});o.v.forEach(v=>C.visits.push({id:String(v.id),d:v}));o.f.forEach(x=>C.files.push({id:x.f.id,d:x.f}))}
+   if(!mks&&!k)for(const c of ['events','people','finance'])C[c]=(await db.collection(c).get()).docs.map(x=>({id:x.id,d:x.data()}));
+   if(mks&&mks.length&&!k){z.s('勤怠をまとめています…');for(const mk of mks)await window.loadMonth(mk);await new Promise(r=>setTimeout(r,250));for(const mk of mks)if(S.some(p=>(p.visits||[]).some(v=>v.in&&ld(v.in).slice(0,7)===mk)))zp.add('勤怠/勤怠_'+mk+'.csv',csvText(mk,''))}
+   zp.add('見る.html',viewHTML(title+(parts.length>1?'('+(k+1)+'/'+parts.length+')':''),L));
+   zp.add('データ.json',JSON.stringify({app:'wakayama',v:2,t:new Date().toISOString(),title:title,part:k+1,parts:parts.length,bin:bin,cols:C}));
+   if(stop)return;
+   const blob=zp.end(),nm='電気管理_'+title+'_'+today()+(parts.length>1?'_'+(k+1)+'-'+parts.length:'')+'.zip',last=k===parts.length-1;
+   const chk=await zipOpen(blob),miss=C.files.filter(x=>!chk.names.includes(bin[x.id])).length;if(miss)throw new Error('確認で'+miss+'件足りませんでした');
+   const info=()=>'現場 '+L.length+'件・写真と資料 '+C.files.length+'/'+its.length+'件・'+FSZ(blob.size)+(lost.length?"<div class='zw'>⚠ 中身を読めなかったもの "+lost.length+'件<br>'+lost.slice(0,5).map(esc).join('<br>')+'</div>':'');
+   const ready=done=>{z.s((done?'保存の画面を開きました。ファイルがあるか確かめてください。<br>':'準備ができました'+(parts.length>1?'('+(k+1)+'/'+parts.length+'個目)':'')+'。<br>')+info());
+    const sv=[done?'もう一度保存':'保存する',async()=>{try{if(await saveBlob(nm,blob)===false)return;if(last&&!lost.length&&!mks)bkMark();ready(true)}catch(e){msg('保存できませんでした: '+(e.message||e))}},!done];
+    z.b(done?(last?[['おわる',z.x,1],sv]:[['次('+(k+2)+'個目)を作る',()=>go(k+1),1],sv]):[sv,['やめる',()=>{stop=true;z.x()}]])};
+   ready(false);
+  };
+  const go=k=>{z.b([['やめる',()=>{stop=true;z.x()}]]);run(k).catch(fail)};
+  const fail=e=>{z.s('保存できませんでした。電波を確認してもう一度お試しください。<br><small>'+esc(e&&e.message||e)+'</small>');z.b([['閉じる',z.x]])};
+  z.s('現場 '+PL.length+'件・写真と資料 '+items.length+'件(約'+mb.toFixed(0)+'MB)'+(parts.length>1?'<br>大きいので'+parts.length+'個に分けて保存します':'')+'<br><small>Wi-Fiにつないで行うのがおすすめです</small>');
+  z.b([['はじめる',()=>go(0),1],['やめる',()=>{stop=true;z.x()}]]);
+ }catch(e){z.s('読み込めませんでした。電波を確認してください。<br><small>'+esc(e&&e.message||e)+'</small>');z.b([['閉じる',z.x]])}
+}
+async function saveBlob(name,blob){
+ try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);return true;
+}
+function bkMark(){try{localStorage.setItem('wk-bk',today())}catch(e){}}
+function bkInfo(){let d='';try{d=localStorage.getItem('wk-bk')||''}catch(e){}if(!d)return "<b style='color:#d33'>この端末ではまだ保存していません</b>";const n=Math.round((new Date(today())-new Date(d))/864e5);return n>31?`<b style='color:#d33'>前回の保存から${n}日たっています</b>`:`前回の保存: ${sld(d)}`}
+/* ---- ZIPから戻す(無くなったものだけ) ---- */
+async function zipIn(f){
+ if(!ADM()||!CLOUDX)return;const z=zbox();z.t('♻️ ZIPから戻す');z.s('読み込み中…');z.b([['やめる',z.x]]);
+ try{
+  const zp=await zipOpen(f);if(!zp.names.includes('データ.json'))throw new Error('電気管理アプリの保存ファイルではありません');
+  const o=JSON.parse(new TextDecoder().decode(await zp.read('データ.json')));if(o.app!=='wakayama'||!o.cols||!o.bin)throw new Error('電気管理アプリの保存ファイルではありません');
+  const OKC=['projects','visits','events','people','finance'],C=o.cols;
+  z.s(esc(o.title||'')+(o.parts>1?'('+(+o.part)+'/'+(+o.parts)+'個目)':'')+'・'+esc(String(o.t||'').slice(0,10))+'の保存<br>現場 '+(C.projects||[]).length+'件・写真と資料 '+(C.files||[]).length+'件<br><br>アプリから<b>無くなっているものだけ</b>を戻します。今あるデータは変わりません。');
+  z.b([['戻す',async()=>{z.b([]);const db=fsx();let n=0,m=0,i=0;
+   try{
+    for(const c of OKC)for(const x of (C[c]||[])){if(!okId(x.id))continue;const r=db.collection(c).doc(String(x.id));if((await r.get({source:'server'})).exists)continue;await r.set(x.d);n++;z.s('戻しています… '+n+'件')}
+    const F=C.files||[];
+    for(const x of F){i++;z.s('写真・資料を確かめています '+i+'/'+F.length);if(!okId(x.id))continue;const r=db.collection('files').doc(x.id);if((await r.get({source:'server'})).exists)continue;
+     const u=await zp.read(o.bin[x.id]),url=await readURL(new Blob([u],{type:x.d.mime||'application/octet-stream'})),CH=700000,k=Math.ceil(url.length/CH);
+     for(let j=0;j<k;j++)await db.collection('fchunks').doc(x.id+'_'+j).set({fid:x.id,i:j,d:url.slice(j*CH,(j+1)*CH)});
+     await r.set(Object.assign({},x.d,{n:k}));m++}
+    z.s('おわりました。<br>データ '+n+'件・写真と資料 '+m+'件を戻しました。'+(n+m?'':'<br>無くなっているものはありませんでした。'));
+   }catch(e){z.s('途中で止まりました(データ '+n+'件・写真 '+m+'件は戻しました)。もう一度行うと続きから戻せます。<br><small>'+esc(e&&e.message||e)+'</small>')}
+   z.b([['閉じる',z.x,1]])},1],['やめる',z.x]]);
+ }catch(e){z.s(esc(e&&e.message||e));z.b([['閉じる',z.x]])}
+}
+/* ===== 端末の承認と安全チェック(管理者) ===== */
+function devBox(){
+ const a=$('#app');if(!CLOUDX||!ADM())return;const L=window.STF||[],w=L.filter(x=>!x.ok).length;
+ if(w){const b=document.createElement('button');b.type='button';b.className='dvw';b.textContent='🔔 利用の承認待ちが '+w+'件 あります';b.onclick=()=>document.getElementById('dvb').scrollIntoView({behavior:'smooth'});a.insertBefore(b,a.firstChild)}
+ const d=document.createElement('div');d.className='sec';d.id='dvb';
+ d.innerHTML=`<h3>🔐 使っている端末(管理者)</h3><div class='row' style='display:block'>${window.STFERR?"<small style='color:#d33'>端末の一覧を読めません。Firebaseに新しい安全ルールを入れてください。</small>":`<small style='margin-bottom:6px'>知らない名前は承認しないでください。辞めた人やなくしたスマホは「停止」で見られなくなります。</small>${L.map(x=>`<div class='dvr'><div><b>${esc(x.n||'名前なし')}</b><small>${esc(sld(x.t.slice(0,10)))} 登録・${x.ok?'使用中':'承認待ち'}</small></div>${x.ok?'':`<button type='button' class='g' data-dva='${esc(x.id)}'>承認</button>`}<button type='button' data-dvs='${esc(x.id)}'>${x.ok?'停止':'断る'}</button></div>`).join('')||'<small>まだ登録がありません</small>'}`}<button type='button' class='btn' id='sckb' style='width:100%;margin-top:12px;text-align:center'>🛡 外から見えないか安全チェック</button><div class='sck' id='sckr'></div></div>`;
+ a.appendChild(d);document.getElementById('sckb').onclick=secCheck;
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-dva]'),s=e.target.closest('[data-dvs]');if(!(a||s)||!CLOUDX||!ADM())return;
+ const er=x=>msg(x&&x.code==='permission-denied'?'変更できませんでした(管理者の権限がありません)':'変更できませんでした');
+ if(a){fsx().collection('staff').doc(a.dataset.dva).update({ok:true}).then(()=>msg('承認しました')).catch(er);return}
+ if(!s.dataset.s){s.dataset.s=1;s.textContent='もう一度押す';setTimeout(()=>{if(s.isConnected){delete s.dataset.s;s.textContent='停止'}},3000);return}
+ fsx().collection('staff').doc(s.dataset.dvs).delete().then(()=>msg('この端末を使えなくしました')).catch(er);
+});
+/* 登録していない他人になりすまして、本当に断られるかを調べる */
+async function secCheck(){
+ const o=document.getElementById('sckr'),bt=document.getElementById('sckb');if(!o)return;bt.disabled=true;o.textContent='調べています…';
+ const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(window.FBCONFIG.projectId)+'/databases/(default)/documents/';let app=null,u=null;
+ try{
+  app=firebase.initializeApp(window.FBCONFIG,'chk'+Date.now());const au=app.auth();await au.setPersistence('none');u=(await au.signInAnonymously()).user;const tk=await u.getIdToken(),H={Authorization:'Bearer '+tk},bad=[],unk=[];
+  const N={projects:'現場',visits:'入退場',files:'写真・資料の一覧',fchunks:'写真・資料の中身',events:'予定',people:'メンバー',finance:'金額',staff:'登録端末',locs:'位置情報'};
+  for(const c of Object.keys(N))for(const h of [{},H]){const r=await fetch(base+c+'?pageSize=1&mask.fieldPaths=id',{headers:h,cache:'no-store'});if(r.ok){if(!bad.includes(N[c]))bad.push(N[c])}else if(r.status!==403&&r.status!==401)unk.push(N[c])}
+  const w=await fetch(base+'staff/'+encodeURIComponent(u.uid),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({fields:{n:{stringValue:'安全チェック'},code:{stringValue:'x'},ok:{booleanValue:true}}})});
+  if(w.ok){bad.push('勝手に承認できてしまう');fsx().collection('staff').doc(u.uid).delete().catch(()=>{})}
+  o.innerHTML=bad.length?"<b class='ng'>⚠ 登録していない人にも見える・使える所があります</b><br>"+bad.map(esc).join('・')+'<br>Firebaseの安全ルールを入れ直してください。':unk.length?"<b class='ng'>確認できない所がありました。時間をおいて、もう一度お試しください。</b>":"<b class='k'>✓ 登録していない人からは、すべて断られました</b>";
+ }catch(e){o.textContent='調べられませんでした。電波を確認してください。('+(e&&e.code||'')+')'}
+ try{if(u)await u.delete()}catch(e){}try{if(app)await app.delete()}catch(e){}bt.disabled=false;
+}
 </script>
 </body></html>
