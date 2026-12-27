@@ -8,7 +8,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/27-AD';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/27-AE';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
@@ -253,7 +253,7 @@ function dailyUI(){
  d.innerHTML=`<h3>📝 日報の自動まとめ</h3><div class='row' style='display:block'><label>日付</label><input type='date' id='drd' value='${st.drd||today()}' style='font-size:16px'><button class='btn p' id='drb' style='width:100%;margin-top:8px'>この日の日報を作る</button><textarea id='drt' rows='14' style='font-size:14px;margin-top:8px' placeholder='ここに日報が出ます。直してから使えます。'>${esc(st.drx||'')}</textarea><div style='display:flex;gap:8px;margin-top:8px'><button class='btn' id='drc' style='flex:1'>📋 コピー</button><button class='btn' id='drs' style='flex:1'>📤 共有(LINEなど)</button></div></div>`;
  a.appendChild(d);
  const t=document.getElementById('drt');
- document.getElementById('drb').onclick=()=>{st.drd=document.getElementById('drd').value||today();const go=()=>{st.drx=buildReport(st.drd);t.value=st.drx},mk=st.drd.slice(0,7);if(needMonth(mk)){LM[mk]=1;window.loadMonth(mk).then(go).catch(go)}else go()};
+ document.getElementById('drb').onclick=()=>{st.drd=document.getElementById('drd').value||today();const go=()=>{st.drx=buildReport(st.drd);t.value=st.drx},d0=st.drd;if(needDay(d0))ensureDay(d0,()=>setTimeout(go,250));else go()};
  t.oninput=()=>{st.drx=t.value};
  document.getElementById('drc').onclick=async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}msg('コピーしました')};
  document.getElementById('drs').onclick=()=>{if(navigator.share)navigator.share({text:t.value}).catch(()=>{});else msg('この端末では共有できません。コピーしてください')};
@@ -262,9 +262,12 @@ function dailyUI(){
 let MDLT=0;addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mdl'))MDLT=Date.now()},true);
 const R0=render;
 render=function(){R0();try{extRender()}catch(e){console.log(e)}};
-const LM={};
-function needMonth(mk){if(!CLOUDX||!window.loadMonth)return false;const cut=ymd(new Date(Date.now()-35*864e5)).slice(0,7);return mk<=cut&&!LM[mk]}
-function ensureMonth(mk){if(!needMonth(mk))return;LM[mk]=1;window.loadMonth(mk).then(()=>{LM[mk]=2;(window.paintLater||render)()}).catch(()=>{LM[mk]=0})}
+/* 古い日の入退場は、その日を開いたときに読む。1=読み込み中 2=済み 3=読めなかった */
+const LD={};
+function needDay(d){return !!(CLOUDX&&window.loadDay&&window.VCUT&&/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d<window.VCUT&&!LD[d])}
+function ensureDay(d,cb){if(!needDay(d))return;LD[d]=1;window.loadDay(d,n=>{LD[d]=n;if(!n)return;if(cb)cb(n);setTimeout(()=>{(window.paintLater||render)();if(window.DRV)DRV()},250)})}
+const ldNote=d=>LD[d]===1?"<div class='deln' style='margin:10px 0'>この日の記録を読み込んでいます…</div>":LD[d]===3?"<div class='deln' style='margin:10px 0'>⚠ この日の記録を全部は読み込めていません。時間が足りないかもしれません <button type='button' class='btn' data-ldr='"+d+"'>もう一度読み込む</button></div>":'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ldr]');if(!b)return;LD[b.dataset.ldr]=0;render();if(window.DRV)DRV()});
 let LASTERR=0,LASTEC='';
 const errWhy=e=>{const c=String(e&&e.code||'').replace(/^.*\//,''),m=String(e&&e.message||'');
  return c==='permission-denied'||c==='unauthenticated'?['この端末では保存が許可されていません','p']:c==='resource-exhausted'?['Firebaseの今日の無料枠を使い切りました。管理者に知らせてください']:c==='not-found'?['この案件は、ほかの人が消したか、まだサーバーに保存されていません']:c==='invalid-argument'?['データが大きすぎるか、保存できない文字が入っています']:c==='failed-precondition'||/terminated/.test(m)?['画面が古くなっています。開き直してください','r']:/unavailable|deadline|timeout|network|offline/.test(c+m)?['通信できませんでした。電波のよい所で、もう一度お試しください']:['原因の分からないエラーです','r']};
@@ -305,7 +308,7 @@ function extRender(){
   if(st.tab==='photos')photosUI(p);else if(st.tab==='docs')docsUI(p);else if(st.tab==='trash'||st.tab==='extra')watchFiles(p.id);else if(st.tab==='visits')visitsExt(p);
   if(st.tab==='home'||st.tab==='visits')topIO(p);else{const t0=document.getElementById('topio');if(t0)t0.remove()}hbar(p);
   return}
- if(st.t==='today')dailyUI();else if(st.t==='att'){ensureMonth(st.day.slice(0,7));attExt()}else if(st.t==='cal'){ensureMonth((st.cd||'').slice(0,7))}
+ if(st.t==='today')dailyUI();else if(st.t==='att')attExt()
 }
 document.addEventListener('click',e=>{
 const TR='[data-del],[data-rd],[data-bd],[data-gd],[data-md],[data-pd],[data-vd],#dp,[data-evd],[data-fd],[data-vdd],[data-ld],[data-lda]';

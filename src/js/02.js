@@ -12,12 +12,26 @@ const cj=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);if(typeof
 const K={p:{},v:{},f:{}},RDY={p:0,v1:0,v2:0,f:0},DEL=firebase.firestore.FieldValue.delete;
 let RP={},RJ={},RV=[],RF={},RV1=[],RV2=[],RVX={},PEND=0,FIRST=1;
 const vClean=s=>s.docs.map(d=>cleanV(d.data())).filter(Boolean);
-function rebuildV(){const m={};Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);merge()}
+function rebuildV(){const m={};Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));LVX.forEach(o=>o.V.forEach(v=>{m[v.id]=v}));[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);merge()}
 /* 後から読み込んだ古い記録にも、直した内容・消した内容を反映する */
 const rvx=(id,o)=>Object.keys(RVX).forEach(k=>{if(RVX[k].some(v=>String(v.id)===id))RVX[k]=o?RVX[k].map(v=>String(v.id)===id?o:v):RVX[k].filter(v=>String(v.id)!==id)});
 const TL=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),15000))]);
 window.loadMonth=async mk=>{const ym=mk.split('-').map(Number),a=new Date(ym[0],ym[1]-1,1).toISOString(),b=new Date(ym[0],ym[1],1).toISOString();RVX[mk]=vClean(await TL(fs.collection('visits').where('in','>=',a).where('in','<',b).get()));rebuildV()};
-window.loadPid=async id=>{RVX['p'+id]=vClean(await TL(fs.collection('visits').where('pid','in',[id,String(id)]).get()));rebuildV()};
+window.dropMonth=mk=>{if(RVX[mk]){delete RVX[mk];rebuildV()}};
+/* 起動時に読む入退場は「昨日・今日・入場中」だけ(無料枠の節約)。それより前は、開いた日・開いた現場の分だけ読み、開いている間は人が直した内容も受け取り続ける。
+   サーバーの返事が来るまでは確定した内容として見せない(端末に残っていた分だけでは、足りないことがあるため) */
+const LVX=new Map();
+const liveV=(k,q,on)=>{const h=LVX.get(k);if(h){LVX.delete(k);h.un();}
+ const o={V:[],un:()=>{},on:on};LVX.set(k,o);let c=null,ok=0;const say=n=>{if(LVX.get(k)===o)on(n)};
+ const T=setTimeout(()=>{if(!ok){if(c){o.V=c;rebuildV()}say(3)}},15000);
+ o.un=q.onSnapshot({includeMetadataChanges:true},s=>{if(LVX.get(k)!==o)return;if(s.metadata.fromCache&&!ok){c=vClean(s);if(navigator.onLine===false){o.V=c;rebuildV();say(3)}return}
+  const f=!ok;ok=1;clearTimeout(T);if(f||s.docChanges().length){o.V=vClean(s);rebuildV()}if(f)say(2)},e=>{clearTimeout(T);o.er=e;say(3)});
+ while(LVX.size>6){const x=LVX.keys().next().value,z=LVX.get(x);LVX.delete(x);z.un();z.on(0);rebuildV()}};
+window.loadDay=(d,on)=>{const a=new Date(d+'T00:00:00'),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);liveV('d'+d,fs.collection('visits').where('in','>=',a.toISOString()).where('in','<',b.toISOString()),on)};
+window.loadPid=(id,on)=>liveV('p'+id,fs.collection('visits').where('pid','in',[id,String(id)]),on);
+window.loadErr=k=>{const o=LVX.get(k);return o&&o.er||{code:'timeout'}};
+/* その期間に入退場が1件でもあるか(1件だけ読む) */
+window.anyV=async(a,b)=>!(await TL(fs.collection('visits').where('in','>=',a).where('in','<',b).limit(1).get({source:'server'}))).empty;
 let MT=0;function merge(){clearTimeout(MT);MT=setTimeout(merge0,100)}
 function merge0(){
  if(!RDY.p||!RDY.v1||!RDY.v2)return;window.LOADED=1;
@@ -47,7 +61,7 @@ function paint(){if(uiBusy()){PEND=1;return}if((PDN&&Date.now()-PDN<3000)||Date.
 window.paintLater=paint;
 document.addEventListener('focusout',()=>{if(PEND)setTimeout(()=>{if(PEND)paint()},400)});
 let DEN=0;const den=e=>{window.LDSLOW=1;window.LDERR=e&&e.code==='permission-denied'?'この端末の登録を確かめています':'読み込みが途中で止まりました('+(e&&e.code||'不明')+')';if(!window.LOADED)setTimeout(paint,0);if(e&&e.code==='permission-denied'&&!DEN){DEN=1;if(window.onDenied)window.onDenied()}};
-window.wipeLocal=async()=>{S=[];XW={};RP={};RJ={};RV=RV1=RV2=[];RVX={};K.p={};K.v={};K.f={};RDY.p=0;EV=[];['genba-v1','genba-ev','wk-ok','wk-drf','wk-addd'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{await fs.terminate();await fs.clearPersistence()}catch(e){}};
+window.wipeLocal=async()=>{S=[];XW={};RP={};RJ={};RV=RV1=RV2=[];RVX={};LVX.forEach(o=>o.un());LVX.clear();K.p={};K.v={};K.f={};RDY.p=0;EV=[];['genba-v1','genba-ev','wk-ok','wk-drf','wk-addd'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{await fs.terminate();await fs.clearPersistence()}catch(e){}};
 /* iPhoneのホーム画面アプリは、Googleの画面から結果が戻らない。Safariで本人がログインして作った1時間だけ有効なコードで引き継ぐ */
 const GP=firebase.auth.GoogleAuthProvider,IOSA=navigator.standalone===true;
 function lpop(id,h){const q=document.getElementById(id);if(q)q.remove();const o=document.createElement('div');o.id=id;o.className='msgb';o.style.cssText='position:fixed;inset:0;z-index:350;background:rgba(10,40,30,.88);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';o.innerHTML='<div style="background:var(--bffffff,#fff);color:var(--t222222,#222);border-radius:16px;padding:20px;width:100%;max-width:350px;font-size:14px;line-height:1.7;max-height:88vh;overflow:auto">'+h+'</div>';document.body.appendChild(o);return o}
@@ -118,7 +132,7 @@ window.admLogout=async()=>{window.LEAVE=1;try{await Promise.race([fs.waitForPend
 ready.then(x=>{
  const adm=!!x&&!x.isAnonymous;window.ISADM=adm;window.MYUID=x&&x.uid;if(adm)document.body.classList.remove('na');
  fs.collection('projects').onSnapshot(s=>{s.docChanges().forEach(c=>{const id=c.doc.id;if(c.type==='removed'){delete RP[id];delete RJ[id];xwSet(id,null);return}const raw=c.doc.data(),q=okId(id)&&cleanP(raw,id);if(q){xwSet(id,raw.ex);RP[id]=q;RJ[id]=cj(q)}});RDY.p=1;merge()},den);
- const cutV=new Date(Date.now()-35*864e5).toISOString();
+ const cd=new Date(),cy=new Date(cd.getFullYear(),cd.getMonth(),cd.getDate()-1),cutV=cy.toISOString();window.VCUT=ld(cy);
  fs.collection('visits').where('in','>=',cutV).onSnapshot(s=>{RV1=vClean(s);RDY.v1=1;rebuildV()},den);
  fs.collection('visits').where('out','==',null).onSnapshot(s=>{RV2=vClean(s);RDY.v2=1;rebuildV()},den);
  if(adm){

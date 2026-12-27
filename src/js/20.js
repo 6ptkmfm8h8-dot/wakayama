@@ -102,12 +102,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-trs1],[dat
  if(e.target.closest('[data-cln]'))cleanBox()});
 const CLT=[['p','案件'],['v','入退場'],['e','予定'],['c','チャット'],['a','アカウント'],['t','ゴミ箱']];
 function cleanBox(){
- if(!ADM()||document.getElementById('fcl'))return;const SEL={},DB0={staff:[],people:[]};let k='p',q='',busy=0,L=[];
+ if(!ADM()||document.getElementById('fcl'))return;const SEL={},DB0={staff:[],people:[]};let k='p',q='',busy=0,L=[],vm=0;
  const o=document.createElement('div');o.className='mdl xwd';o.innerHTML=`<div id='fcl' class='zc'><div class='fhd'><b style='font-size:16px'>🧹 まとめて削除</b><button type='button' class='chip' data-cx='1'>✕ 閉じる</button></div><div class='clt'>${CLT.map(t=>`<button type='button' class='chip' data-ck='${t[0]}'>${t[1]}</button>`).join('')}</div><small data-ch style='line-height:1.6'></small><input data-cq maxlength='50' placeholder='名前で探す' aria-label='名前で探す' style='font-size:16px'><div class='a2' style='grid-template-columns:1fr 1fr 1fr'><button type='button' class='btn' data-cs='2' style='text-align:center;padding:10px 4px'>全部選ぶ</button><button type='button' class='btn' data-cs='1' style='text-align:center;padding:10px 4px'>テスト用だけ</button><button type='button' class='btn' data-cs='0' style='text-align:center;padding:10px 4px'>全部外す</button></div><div data-cl></div><section class='xs xsv'><button type='button' class='btn p redp' data-cg='1' style='width:100%;min-height:50px;text-align:center'></button></section></div>`;
  document.body.appendChild(o);const f=o.firstChild,E=s=>f.querySelector(s);
- const HT={p:'案件を消すと、中の工程・報告・チャット・写真・資料・入退場・追加工事も一緒に消えます。',v:'入退場の記録です。消すと、勤怠の時間からも消えます。案件ごと消すときは、ここで消す必要はありません。',e:'カレンダーの予定です。ゴミ箱に入れずに、すぐ完全に消えます。',c:'全現場のチャットです。案件ごと消すときは、ここで消す必要はありません。',a:'消した人の端末は使えなくなり、もう一度使うには登録と承認が必要です。今までの入退場や報告は残ります。',t:'それぞれのゴミ箱を空にします。'};
+ const HT={p:'案件を消すと、中の工程・報告・チャット・写真・資料・入退場・追加工事も一緒に消えます。',v:'入退場の記録です。消すと、勤怠の時間からも消えます。案件ごと消すときは、ここで消す必要はありません。今月と先月の分が出ます。',e:'カレンダーの予定です。ゴミ箱に入れずに、すぐ完全に消えます。',c:'全現場のチャットです。案件ごと消すときは、ここで消す必要はありません。',a:'消した人の端末は使えなくなり、もう一度使うには登録と承認が必要です。今までの入退場や報告は残ります。',t:'それぞれのゴミ箱を空にします。'};
  const rows=()=>{
-  if(k==='p')return S.filter(p=>p.id!=='etc0').map(p=>{const inn=(p.visits||[]).filter(v=>!v.out).length;return{i:String(p.id),n:p.name||'(名前なし)',t:isT(p.name),s:[p.status,p.start?'着工 '+p.start.replace(/-/g,'/'):'','報告'+(p.reports||[]).length+'・入退場'+(p.visits||[]).length].filter(Boolean).join('・'),w:inn?inn+'人が入場中':''}});
+  if(k==='p')return S.filter(p=>p.id!=='etc0').map(p=>{const inn=(p.visits||[]).filter(v=>!v.out).length;return{i:String(p.id),n:p.name||'(名前なし)',t:isT(p.name),s:[p.status,p.start?'着工 '+p.start.replace(/-/g,'/'):'','報告'+(p.reports||[]).length+(CLOUDX?'':'・入退場'+(p.visits||[]).length)].filter(Boolean).join('・'),w:inn?inn+'人が入場中':''}});
   if(k==='v'){const R=[];S.forEach(p=>(p.visits||[]).forEach(v=>R.push({i:String(v.id),n:v.n,t:isT(v.n),at:v.in,s:dt(v.in)+' '+hm(v.in)+'〜'+(v.out?hm(v.out):'')+'・'+(v.site||p.name),w:v.out?'':'入場中'})));return R.sort((a,b)=>a.at<b.at?1:-1)}
   if(k==='e')return EV.map(e=>({i:String(e.id),n:e.t||'予定',t:isT(e.t)||isT(e.by),at:e.d,s:[sld(e.d)+(e.e&&e.e!==e.d?'〜'+sld(e.e):''),[...new Set(Object.values(e.as||{}).flatMap(o=>Object.values(o)))].filter(Boolean).join('、'),e.by?e.by+'さんが入力':''].filter(Boolean).join('・'),w:''})).sort((a,b)=>a.at<b.at?1:-1);
   if(k==='c'){const R=[];S.forEach(p=>(p.chat||[]).forEach(c=>R.push({i:p.id+'|'+JSON.stringify([c.w,c.t,c.d,c.at||'']),n:c.w||'名前なし',t:isT(c.w),at:c.at||c.d,s:c.d.slice(5).replace('-','/')+'・'+p.name+'「'+c.t.replace(/\s+/g,' ').slice(0,50)+'」'})));return R.sort((a,b)=>a.at<b.at?1:-1)}
@@ -118,11 +118,12 @@ function cleanBox(){
   EV.forEach(e=>Object.values(e.as||{}).forEach(d=>Object.values(d).forEach(n=>{if(n&&isT(n))g(n).ev++})));S.forEach(p=>(p.members||[]).forEach(m=>{if(isT(m.n))g(m.n).mem++}));
   const me=nmK(me0());return[...M.values()].filter(r=>r.i!==me&&!r.staff.concat(r.people).includes(window.MYUID)).map(r=>Object.assign(r,{s:[r.staff.length?'端末'+r.staff.length+'台('+(r.ok?'使用中':'承認待ち')+')':'端末なし',r.ev?'予定の担当'+r.ev+'件':'',r.mem?'案件のメンバー'+r.mem+'件':''].filter(Boolean).join('・'),w:S.some(p=>(p.visits||[]).some(v=>!v.out&&nmK(v.n)===r.i))?'入場中':''}))};
  const cur=()=>SEL[k]||(SEL[k]=new Set(L.filter(x=>x.t).map(x=>x.i)));
- const foot=()=>{const n=L.filter(x=>cur().has(x.i)).length,b=E('[data-cg]');b.textContent=n?'選んだ'+n+'件を消す':'消すものを選んでください';b.disabled=!n||!!busy};
+ const foot=()=>{const n=L.filter(x=>cur().has(x.i)).length,b=E('[data-cg]');b.textContent=n?'選んだ'+n+'件を消す':'消すものを選んでください';b.disabled=!n||!!busy||(k==='v'&&vm===1)};
  const draw=()=>{L=rows();const c=cur();f.querySelectorAll('[data-ck]').forEach(b=>b.classList.toggle('on',b.dataset.ck===k));E('[data-ch]').textContent=HT[k]+(k!=='t'?' 名前が「QA」「見学」で始まるものは、最初から選んであります。':'');
   L=L.map((x,j)=>[x,j]).sort((a,b)=>c.has(b[0].i)-c.has(a[0].i)||a[1]-b[1]).map(x=>x[0]);const z=nmK(q),V=L.filter(x=>!z||nmK(x.n+x.s).includes(z));
   E('[data-cl]').innerHTML=V.slice(0,400).map(x=>`<label class='clr'><input type='checkbox' data-ci='${esc(x.i)}' ${c.has(x.i)?'checked':''}><span><b>${esc(x.n)}</b><small>${esc(x.s)}${x.w?' <em>⚠ '+esc(x.w)+'</em>':''}</small></span></label>`).join('')+(V.length>400?'<small>ほか'+(V.length-400)+'件。名前で探してください</small>':'')||`<div class='pemp'>${k==='a'&&!CLOUDX?'アカウントは、社員用の本番でだけ出ます':'ありません'}</div>`;foot()};
  const load=async()=>{if(!CLOUDX)return;try{const [a,b]=await Promise.all(['staff','people'].map(c=>cGet(fsx().collection(c))));DB0.staff=a.map(d=>({id:d.id,n:sx(d.data().n,30),ok:d.data().ok===true}));DB0.people=b.map(d=>({id:d.id,n:sx(d.data().n,30)}))}catch(e){msg('アカウントの一覧を読めませんでした。'+errWhy(e)[0],5000)}};
+ /* 入退場は、ここを開いたときに今月と先月の分を読む */const VM=[0,-1].map(i=>{const t=new Date();return ymd(new Date(t.getFullYear(),t.getMonth()+i,1)).slice(0,7)}),vLoad=async()=>{if(!CLOUDX||vm)return;vm=1;foot();E('[data-cl]').insertAdjacentHTML('afterbegin',"<div class='deln'>前の記録を読み込んでいます…</div>");try{for(const m of VM)await window.loadMonth(m);await new Promise(r=>setTimeout(r,250));vm=2}catch(e){vm=0;msg('前の記録を全部は読めませんでした。'+errWhy(e)[0],5000)}if(!o.isConnected)VM.forEach(window.dropMonth);else if(k==='v'&&!busy){SEL.v=null;L=rows();draw()}};
  const kill=async x=>{
   if(k==='p'){const p=S.find(p=>String(p.id)===x.i);if(p)await pKill(p);return}
   if(k==='t'){const p=S.find(p=>String(p.id)===x.i);await tKill(x.i==='ev'?'ev':p.id,x.ids);return}
@@ -139,13 +140,13 @@ function cleanBox(){
   else for(const x of A){b.textContent='消しています… '+(n+bad.length+1)+'/'+A.length;try{await kill(x);n++;cur().delete(x.i)}catch(e){why=errWhy(e)[0];bad.push(x);if(navigator.onLine===false)break}}
   if(k==='a')await load();await new Promise(r=>setTimeout(r,600));busy=0;if(k==='v'||k==='c'||k==='e')if(n)SEL[k]=new Set();render();if(o.isConnected)draw();
   if(A.length===n)msg(n+'件を完全に消しました',4000);else askOK('消せなかったものがあります',n+'件は消しました。残りの'+(A.length-n)+'件は消せませんでした。<br>'+esc(why),'閉じる',()=>{})};
- o._x=()=>{if(busy){msg('消している途中です。終わるまでお待ちください');return}o.remove()};
+ o._x=()=>{if(busy){msg('消している途中です。終わるまでお待ちください');return}o.remove();if(CLOUDX)VM.forEach(window.dropMonth)};
  f.addEventListener('input',e=>{if(e.target.dataset.cq!==undefined){q=e.target.value;draw()}});
  f.addEventListener('change',e=>{const i=e.target.dataset.ci;if(i===undefined)return;if(busy){e.target.checked=!e.target.checked;return}if(e.target.checked)cur().add(i);else cur().delete(i);foot()});
  f.addEventListener('click',e=>{const t=s=>e.target.closest(s);let b;if(t('[data-cx]'))return o._x();if(busy)return;
-  if(b=t('[data-ck]')){k=b.dataset.ck;q='';E('[data-cq]').value='';L=rows();draw();f.scrollTop=0}
+  if(b=t('[data-ck]')){k=b.dataset.ck;q='';E('[data-cq]').value='';L=rows();draw();f.scrollTop=0;if(k==='v')vLoad()}
   else if(b=t('[data-cs]')){const c=b.dataset.cs,z=nmK(q);/* 探している途中は、出ているものだけを足す */SEL[k]=new Set(c==='0'?[]:c==='1'?L.filter(x=>x.t).map(x=>x.i):[...(z?cur():[])].concat(L.filter(x=>!z||nmK(x.n+x.s).includes(z)).map(x=>x.i)));draw()}
-  else if(t('[data-cg]')){if(!netOK())return;const A=L.filter(x=>cur().has(x.i));if(!A.length)return;if(k==='t')A.forEach(x=>{const p=S.find(p=>String(p.id)===x.i);x.ids=x.i==='ev'?EVT.map(e=>'ev|'+e.id):p?trIds(p):[]});
+  else if(t('[data-cg]')){if(!netOK()||(k==='v'&&vm===1))return;const A=L.filter(x=>cur().has(x.i));if(!A.length)return;if(k==='t')A.forEach(x=>{const p=S.find(p=>String(p.id)===x.i);x.ids=x.i==='ev'?EVT.map(e=>'ev|'+e.id):p?trIds(p):[]});
    const c=k==='t'?A.reduce((s,x)=>s+x.ids.length,0):A.length,nt=k==='t'?[]:A.filter(x=>!x.t),ww=A.filter(x=>x.w);
    askKill(CLT.find(t=>t[0]===k)[1]+' '+c+'件を完全に消しますか?',A.map(x=>x.n+(k==='v'||k==='c'||k==='t'||k==='e'?' … '+x.s:'')),(nt.length?`<div style='color:var(--tb45309,#b45309)'>⚠ テスト用の名前ではないものが <b>${nt.length}件</b> 入っています: ${nt.slice(0,5).map(x=>esc(x.n)).join('、')}${nt.length>5?' ほか':''}</div>`:'')+(ww.length?`<div style='color:var(--tb45309,#b45309)'>⚠ 入場中のものが ${ww.length}件 あります</div>`:'')+(k==='p'||k==='a'||k==='v'?esc(HT[k].split('。')[0])+'。<br>':''),c,()=>{if(netOK())run(A)})}});
  L=rows();draw();if(CLOUDX){SEL.a=null;load().then(()=>{if(o.isConnected&&k==='a'&&!busy){SEL.a=null;L=rows();draw()}})}}

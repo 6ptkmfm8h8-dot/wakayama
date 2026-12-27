@@ -32,7 +32,7 @@ const R2=render;let NK='';render=function(){
  document.body.classList.toggle('arc',ar);document.body.classList.toggle('ro',roNow());
  const o=document.getElementById('arcb');if(o)o.remove();
  if(!p)return;
- if(CLOUDX&&window.loadPid&&(ar||st.tab==='visits')&&!LPV[p.id]){LPV[p.id]=1;const pi=p.id;window.loadPid(pi).then(()=>{LPV[pi]=2;paintLater()}).catch(e=>{LPV[pi]=3;LPV['e'+pi]=errWhy(e)[0].replace('保存','読み込み');paintLater()})}
+ if(CLOUDX&&window.loadPid&&st.tab==='visits'&&!LPV[p.id]){LPV[p.id]=1;const pi=p.id;window.loadPid(pi,n=>{LPV[pi]=n;if(!n)return;if(n===3)LPV['e'+pi]=errWhy(window.loadErr('p'+pi))[0].replace('保存','読み込み');setTimeout(paintLater,250)})}
  if(CLOUDX&&st.tab==='visits'&&(LPV[p.id]===1||LPV[p.id]===3)&&!document.getElementById('lpvb')){const b=document.createElement('div');b.id='lpvb';b.className='lnote';b.style.margin='8px 12px';b.innerHTML=LPV[p.id]===1?'前の記録を読み込んでいます…':'<b>前の記録を読み込めませんでした</b><br>'+esc(LPV['e'+p.id])+' <button type="button" class="btn">もう一度読み込む</button>';const q=b.querySelector('button'),pi=p.id;if(q)q.onclick=()=>{LPV[pi]=0;render()};const z=document.getElementById('app');z.insertBefore(b,z.querySelector('.sec:not([style*=none])'))}
  if(p.status!=='完工'||st.tab!=='home')return;
  const d=document.createElement('div');d.id='arcb';
@@ -102,7 +102,7 @@ async function zipOut(title,PL,mks,opt){
    const L=[...mp.values()],C={projects:[],visits:[],files:[]};
    for(const o of L){if(stop)return;o.v=(await visOf(o.p.id)).sort((a,b)=>a.in<b.in?-1:1);const q=JSON.parse(JSON.stringify(o.p));if(XW[o.p.id])q.ex=XW[o.p.id];delete q.photos;delete q.visits;delete q.money;C.projects.push({id:String(q.id),d:q});o.v.forEach(v=>C.visits.push({id:String(v.id),d:v}));o.f.forEach(x=>C.files.push({id:x.f.id,d:x.f}))}
    if(!mks&&!opt.a&&!k)for(const c of ['events','people','finance'])C[c]=(await db.collection(c).get()).docs.map(x=>({id:x.id,d:x.data()}));
-   if(mks&&mks.length&&!k){z.s('勤怠をまとめています…');for(const mk of mks)await window.loadMonth(mk);await new Promise(r=>setTimeout(r,250));for(const mk of mks)if(S.some(p=>(p.visits||[]).some(v=>v.in&&ld(v.in).slice(0,7)===mk)))zp.add('勤怠/勤怠_'+mk+'.csv',csvText(mk,''))}
+   if(mks&&mks.length&&!k){z.s('勤怠をまとめています…');for(const mk of mks)await window.loadMonth(mk);await new Promise(r=>setTimeout(r,250));for(const mk of mks)if(S.some(p=>(p.visits||[]).some(v=>v.in&&ld(v.in).slice(0,7)===mk)))zp.add('勤怠/勤怠_'+mk+'.csv',csvText(mk,''));mks.forEach(window.dropMonth)}
    if(opt.a&&!k)C.events=(await db.collection('events').get()).docs.map(x=>({id:x.id,d:x.data()})).filter(x=>x.d.d<=opt.b&&(x.d.e||x.d.d)>=opt.a);
    if(opt.add&&!k){z.s('記録をまとめています…');await opt.add(zp)}
    const LV=opt.a?L.map(o=>Object.assign({},o,{p:Object.assign({},o.p,{reports:(o.p.reports||[]).filter(r=>r.d>=opt.a&&r.d<=opt.b)}),v:o.v.filter(v=>{const d=ld(v.in);return d>=opt.a&&d<=opt.b})})):L;
@@ -212,7 +212,8 @@ const bkGet=()=>{try{return JSON.parse(localStorage.getItem('wk-bklog')||'{}')||
 const bkPut=k=>{const o=bkGet();o[k]=new Date().toISOString();try{localStorage.setItem('wk-bklog',JSON.stringify(o))}catch(e){}if(st.t==='adm'&&!st.pid)render()};
 const mKey=ym=>'m'+CLS+'_'+ym;
 /* 前の月に入退場があって、まだ保存していなければ知らせる */
-function bkDue(){if(!CLOUDX||!ADM())return '';const ym=ymAdd(ymNow(),-1);if(bkGet()[mKey(ym)])return '';const p=perOf(ym);return S.some(x=>(x.visits||[]).some(v=>{const d=ld(v.in);return d>=p.a&&d<=p.b}))?ym:''}
+function bkDue(){if(!CLOUDX||!ADM())return '';const ym=ymAdd(ymNow(),-1);if(bkGet()[mKey(ym)])return '';const p=perOf(ym);const q=BKV[ym];if(q===undefined){BKV[ym]=0;window.anyV(iso0(p.a),iso0(p.b,1)).then(r=>{BKV[ym]=r;if(r)paintLater()}).catch(()=>{setTimeout(()=>{delete BKV[ym]},6e4)})}return q?ym:''}
+const BKV={};
 /* 保存・復元の前にGoogleで本人確認(10分間有効) */
 let AUTHOK=0,AUTHB=0;
 async function needAuth(fn){
