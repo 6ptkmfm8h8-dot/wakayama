@@ -1,0 +1,6 @@
+/* ログインの画面は、暗い設定でもいつも白 */
+#gate,#lad,#lcd,#lcg{color-scheme:light;--bffffff:initial;--t222222:initial;--t1d5a2b:initial;--t1d6b53:initial;--tb45309:initial;--t666666:initial;--lcccccc:initial;--tdd3333:initial;--beceff0:initial;--t17231e:initial;--bg:#fff;--card:#fff;--tx:#222;--sub:#666;--ln:#dde3df;background:#F3F6F4!important}
+#gate:not([style*=column])>div,#lad>div,#lcd>div,#lcg>div{border:1px solid #dde3df;box-shadow:0 8px 28px rgba(30,40,40,.10)}
+#gate input,#lad input,#lcd input,#lcg input{background:#fff!important;color:#222!important;border:1px solid #c5cec9!important}
+html.dk #lcd input::placeholder{color:#7a837e}
+#gate label{color:#55605a!important}

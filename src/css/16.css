@@ -1,0 +1,2 @@
+.drp{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:8px 0 0;padding:4px 12px;border:1px solid var(--ln);border-radius:8px;background:none;font-size:14px;color:var(--sub);text-align:left}.drp i{font-style:normal;color:var(--sub);font-size:13px}.drp.ok>span{color:var(--act,var(--ac))}.drp.ng>span{color:var(--tb45309,#b45309)}
+.drr .adw{color:var(--act,var(--ac))!important}.drr{grid-template-columns:114px minmax(0,1fr) minmax(0,31%)!important}

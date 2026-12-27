@@ -1,0 +1,53 @@
+/* ===== compact all ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:14px;padding-bottom:58px}
+header{padding:8px 12px!important;font-size:15px!important;min-height:0;gap:8px}
+header button{font-size:20px}
+header small,header .ver{font-size:9.5px}
+.chips{padding:8px 12px!important;gap:6px!important}
+.chip,.menu button{border-radius:3px!important;padding:6px 11px!important;font-size:12.5px!important}
+.menu{padding:8px 12px!important;gap:6px!important}
+.sec{padding:0 12px 10px!important}
+.row{border-radius:4px!important;box-shadow:none!important;padding:9px 12px!important;margin-bottom:6px!important}
+.row small,small{font-size:11px}
+form{border-radius:4px!important;box-shadow:none!important;padding:10px!important;gap:6px!important;margin-bottom:10px!important}
+label{font-size:11px!important;letter-spacing:.04em;color:var(--t7c8780,#7c8780);font-weight:600}
+input,select,textarea{border-radius:4px!important;border-width:1px!important;padding:8px 10px!important;font-size:16px!important}
+textarea{min-height:0}
+.btn,.menu button{border-radius:4px!important}
+.btn{padding:10px 12px!important;font-size:14px!important}
+.btn.p{box-shadow:none!important}
+.sec>.btn,.sec>a.btn{margin-bottom:6px!important}
+h3{font-size:14px;margin:10px 0 6px}
+nav{box-shadow:none!important;border-top:1px solid var(--ld9dedb,#d9dedb)!important}
+nav button{padding:5px 0 4px!important;font-size:11px!important}
+nav b{font-size:16px!important;height:20px!important;line-height:20px!important}
+nav button.on::before{height:2px!important}
+nav button.on b{transform:none!important}
+.kpi div{border-radius:4px!important;box-shadow:none!important}
+.gantt{border-radius:4px!important;box-shadow:none!important}
+.lbar{padding-left:10px!important;padding-right:10px!important}
+.sq{width:34px!important;height:34px!important;border-radius:4px!important;font-size:15px!important}
+.vt{width:32px!important;height:32px!important;border-radius:4px!important;font-size:15px!important}
+.srt{font-size:12.5px!important}
+.cnt{font-size:12px}
+.badge{border-radius:3px!important;font-size:10.5px!important;padding:1px 6px!important}
+/* sub tabs on project screen */
+#app>.menu button{padding:5px 10px!important;font-size:12px!important}
+button[id*=adm]{font-size:11px}
+.tile{height:54px!important}
+.tile .ti{font-size:18px!important}
+.tile .tl{font-size:12px!important}
+#hbar button{padding:8px 0!important;font-size:15px!important}
+#hbar span{font-size:12.5px!important}
+#topio button[data-bin],#topio button[data-bout]{height:40px!important;font-size:15px!important}
+/* gantt / calendar */
+.grow{font-size:12.5px}
+.dtc{border-radius:4px!important;box-shadow:none!important}
+.dtr{border-radius:4px!important}
+/* list */
+.grid{gap:8px!important;padding:2px 10px 16px!important}
+.pc .bd{padding:7px 9px 8px!important}
+.pc .bd b{font-size:12.5px!important}
+#tcs button,[data-tcs]{width:28px!important;height:28px!important}
+#tcs{gap:6px!important}

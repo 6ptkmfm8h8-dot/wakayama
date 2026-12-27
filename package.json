@@ -1,0 +1,1 @@
+{"name":"tane","private":true,"version":"1.0.0","type":"module","scripts":{"build":"node tools/build.mjs","dev":"node tools/build.mjs --dev"},"devDependencies":{"esbuild":"^0.25.0"}}
