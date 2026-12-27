@@ -233,10 +233,10 @@ function ntOpen(){const L=ntL();sheet('hnt','お知らせ',L.map(x=>shB(...x)).j
 /* 人のマーク: 自分の名前・権限・音・明るさ */
 function meOpen(){const n=MYN(),dk=document.documentElement.classList.contains('dk'),R=roleN(),o=sheet('hme','自分の設定',`<div class='hmw'>${hIC("<circle cx='12' cy='8.2' r='3.4'/><path d='M5.5 19.5v-.8a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v.8'/>")}<div><b>${esc(n||'ゲスト')} さん</b><small>${R?'権限: '+R:''}</small></div></div>
  ${CLOUDX?(n?shB('who','👤 名前を変える・ログアウト','別の人が使うときや、名前をまちがえたとき'):''):`<div class='hmi'><input id='hmy' maxlength='30' placeholder='名前を入れる(お試し版)' value='${esc(n)}'>${shB('nm','保存')}</div>`}${CLOUDX&&ADM()?shB('adm','⚙ 管理メニュー','端末の承認・まとめて削除・保存'):''}${CLOUDX&&!ADM()?shB('lg','🔑 管理者ログイン','管理者だけが使います'):''}
- <div class='hmo'><span>🔊 操作音</span><div data-sndp></div></div><div class='hmo'><span>🌗 画面の明るさ</span><div class='hsg'><button type='button' data-sh='d1' class='${dk?'on':''}'>暗い</button><button type='button' data-sh='d0' class='${dk?'':'on'}'>明るい</button></div></div><div class='hmo hmc0'><span>カラー</span>${clH()}</div><div class='pvr'>${esc((document.getElementById('verb')||{}).textContent||'')}</div>`,(k,o,b)=>{
+ <div class='hmo'><span>🌗 画面の明るさ</span><div class='hsg'><button type='button' data-sh='d1' class='${dk?'on':''}'>暗い</button><button type='button' data-sh='d0' class='${dk?'':'on'}'>明るい</button></div></div><div class='hmo hmc0'><span>カラー</span>${clH()}</div><div class='pvr'>${esc((document.getElementById('verb')||{}).textContent||'')}</div>`,(k,o,b)=>{
   if(k==='d1'||k==='d0'){setDK(k==='d1');clUp();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(k==='nm'){const v=o.querySelector('#hmy').value.trim();if(!v){msg('名前を入れてください');return}setMe(v);o.remove();render();msg('名前を「'+v+'」にしました');return}
-  o.remove();if(k==='who')whoBox();else if(k==='adm'){st.pid=null;st.t='adm';st.am='';render();window.scrollTo(0,0)}else if(k==='lg')admLogin()});if(o&&window.SNDB)o.querySelector('[data-sndp]').appendChild(window.SNDB)}
+  o.remove();if(k==='who')whoBox();else if(k==='adm'){st.pid=null;st.t='adm';st.am='';render();window.scrollTo(0,0)}else if(k==='lg')admLogin()})}
 /* ===== 作業日報 =====
    中身は毎回その日の記録から作る。「提出した」という印だけを、登録外の現場の入れ物に「dr_日付_端末」で1人1日ずつ残す */
 const DRK=/^dr_(\d{4}-\d{2}-\d{2})_[\w-]{1,128}$/,drMe=()=>me0()||'自分',drSame=(a,b)=>nmK(a)===nmK(b);

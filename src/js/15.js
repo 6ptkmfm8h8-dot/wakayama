@@ -53,6 +53,6 @@ function openEX(a){
 function grpOff(n){const p=txP(st.pid),m=p&&p.members.find(x=>x.n===n),g=mG(p||{},m);if(!g)return;const pid=p.id;
  askOK('グループから外しますか?','<b style="overflow-wrap:anywhere">'+esc(n)+'</b> さんを「'+esc(g)+'」から外します。<br>メンバーの一覧には残ります。','外す',()=>{const q=txP(pid),x=q&&q.members.find(z=>z.n===n&&z.g===g);if(!x){msg('もう外されています');render();return}delete x.g;save();render();msgS(n+'さんを「'+g+'」から外しました')})}
 window.addEventListener('click',e=>{const t=q=>e.target.closest&&e.target.closest(q),b=t('[data-tx],[data-ex],[data-rs],[data-pg],[data-evt],[data-gu]');if(!b)return;
- e.stopPropagation();e.preventDefault();if(roNow())return;try{pon()}catch(x){}const d=b.dataset;
+ e.stopPropagation();e.preventDefault();if(roNow())return;const d=b.dataset;
  if(d.gu)grpOff(d.gu);else if(d.tx)txDel(d.tx);else if(d.ex)openEX(d.ex);else if(d.rs){if(d.rs.startsWith('ev|'))evBack(d.rs.slice(3));else if(d.rs.startsWith('x|'))xwBack(st.pid,d.rs.slice(2));else txBack(st.pid,d.rs)}else if(d.pg){if(ADM())purge(d.pg)}else{st.evt=st.evt?0:1;render()}
 },true);
