@@ -1,6 +1,6 @@
 /* TANE: アプリの部品だけを端末に置き、2回目からすぐ開くようにする。
    案件・写真・勤怠などのデータと、ログインの通信には触らない。 */
-const VER='30226e6ca61f',SHELL='tane-app-'+VER,LIB='tane-lib-1',FB=["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
+const VER='e95bfbd169dd',SHELL='tane-app-'+VER,LIB='tane-lib-1',FB=["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
 const CORE=['./','./firebase-config.js','./manifest.json?v=3','./icon-192.png?v=3'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(SHELL);
