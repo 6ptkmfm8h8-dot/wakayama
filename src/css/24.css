@@ -37,7 +37,7 @@ html:not(.dk) #app .row select,html:not(.dk) #app form input,html:not(.dk) .mdl 
 #app label>em:not(.rq1),#app h3>em:not(.rq1),.xfb label>em:not(.rq1){font:400 12px/1.6 var(--ff)!important;font-style:normal!important;color:var(--c-sub)!important;background:none!important}
 .badge{padding:1px 8px!important;border-radius:6px!important;background:var(--c-soft)!important;color:var(--c-accent)!important;font-weight:500!important;margin-left:6px}
 /* 数字の丸い印 */
-.hbl i,nav em,.ptab em,.pgr em,.pls em{min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:9px!important;background:#C9574A!important;color:#fff!important;font:600 11px/18px var(--ff)!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 2px var(--c-bg)}
+.hbl i,nav em,.ptab em,.pgr em,.pls em{min-width:18px!important;height:18px!important;padding:0 5px!important;border-radius:9px!important;background:#c0392f!important;color:#fff!important;font:600 11px/18px var(--ff)!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 2px var(--c-bg)}
 nav em{top:3px!important}
 /* 直す・消すの小さいボタン */
 #app .x,#app .row .x,#app .dfile .x{min-width:44px!important;min-height:44px;color:var(--c-sub)}
@@ -158,7 +158,7 @@ html.dk #app .phx{background:rgba(20,26,23,.78);color:#fff!important}
 #app details.etc summary{padding:8px 0}#app .chips.hmf{margin-bottom:8px}
 /* 薄くて読みにくかった文字を、読める濃さにそろえる */
 #app .hmp .ybar button.on small,html #app .ybar button.on small,html body .ybar button.on>small{color:var(--c-accent)!important;opacity:1!important}
-#app .gd em{background-color:#c0392f!important}#app button>em:not(.rq,.rq1),#app button span>em:not(.rq,.rq1,.no),nav button em,.hbl i,.hbl>i,#app .seg button em,.gdm em{background-color:#c0392f!important;color:#fff!important}
+#app .gd em{background-color:#c0392f!important}#app button[data-tab=extra] em:not([class]),nav button em,.hbl i{background-color:#c0392f!important;color:#fff!important}
 #app .gaddr small,#app .gaddr>i,#app .gmap.emp,#app .dbtn small,#app .dt small,#app .alg span,#app .alg small,.cvw em.no,em.no{color:var(--c-sub)!important;opacity:1!important}
 #app .gaddr,#app .gaddr .gtx{opacity:1}
 #app .pgt em{background:rgba(20,26,23,.68)!important;color:#fff!important}
