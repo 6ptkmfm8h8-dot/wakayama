@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-aw-out]'),z=e.target.closest('[data-aw-snz]');
  if(z){SNZ[z.dataset.awSnz]=Date.now()+10*60000;show([]);return}
- if(o){const id=o.dataset.awOut;S.forEach(p=>(p.visits||[]).forEach(v=>{if(v.id==id&&canV(v)){v.out=new Date().toISOString();stamp(p,v,'out');save();render()}}));show([])}
+ if(o){const id=o.dataset.awOut;S.forEach(p=>(p.visits||[]).forEach(v=>{if(v.id==id&&canV(v))ioOut(v.id)}));show([])}
 });
 setInterval(()=>{if(document.hidden)return;if(mine().length)startW();else stopW();adminBanner()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mine().length&&navigator.geolocation)gps(pos=>{if(pos)check(pos)})});

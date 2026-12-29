@@ -8,7 +8,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/29-AK';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/29-AL';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
@@ -50,11 +50,11 @@ async function upFiles(p,list,kind,cat){
    let data,th='',mime=f.type||'';
    if(/^image\//.test(mime)){[data,th]=await shrinks(f,[kind==='photo'?[1600,.8]:[2000,.82],[360,.7]]);mime='image/jpeg'}
    else{if(f.size>10*1024*1024){skip.push(f.name);continue}data=await readURL(f);if(!mime){mime='application/octet-stream'}}
-   if(!CLOUDX){const lid=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:me0(),uid:'',t:new Date().toISOString(),data:data}));continue}
+   if(!CLOUDX){const lid=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:f._by||me0(),uid:'',t:f._t||new Date().toISOString(),data:data}));continue}
    const id=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);/* 送り直しても同じ番号を使い、2枚にならないようにする */try{f._xid=id}catch(e){}const CH=700000,n=Math.ceil(data.length/CH);
    for(let g=0;g<n;g+=8){const b=db.batch();for(let k=g;k<Math.min(n,g+8);k++)b.set(db.collection('fchunks').doc(id+'_'+k),{fid:id,i:k,d:data.slice(k*CH,(k+1)*CH)});
    await TO(b.commit())}
-   await TO(db.collection('files').doc(id).set({id:id,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),n:n,th:th,by:me0(),uid:window.MYUID||'',t:new Date().toISOString()}));
+   await TO(db.collection('files').doc(id).set({id:id,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),n:n,th:th,by:f._by||me0(),uid:window.MYUID||'',t:f._t||new Date().toISOString()}));
   }catch(e){say('失敗しました: '+(e.message||e));return list.slice(i-1)}
  }
  if(!CLOUDX){FL.pid=null;FL.un=null;await localLoad(p.id)}
@@ -67,11 +67,11 @@ function pnBox(o,f){
  const pid=st.pid,P=()=>S.find(x=>x.id===pid),x=/^x:/.test(f.cat||''),b=o.querySelector('#pnb'),g0=pnG(P(),f.id),ro=roNow();let T=g0.t.slice(),c0=g0.c;
  if(ro){b.innerHTML=(g0.t.length?`<div>${g0.t.map(t=>'#'+t).join(' ')}</div>`:'')+(g0.c?`<div class='pnv'>${esc(g0.c)}</div>`:'');return}
  o.classList.add('pne');
- b.innerHTML=`<div class='pntg'>${PTG.map(t=>`<button type='button' data-t0='${t}' class='${T.includes(t)?'on':''}' aria-pressed='${T.includes(t)}'>${t}</button>`).join('')}</div>${x?"<div style='margin:4px 0;opacity:.8'>コメントは「追加工事・材料」の ✏️ 直す から入れます</div>":`<textarea id='pnx' rows='2' maxlength='200' aria-label='写真のコメント' placeholder='コメント(任意・200文字まで)'>${esc(c0)}</textarea>`}<button type='button' class='btn p' id='pns'>タグ${x?'':'・コメント'}を保存</button>`;
+ b.innerHTML=`<div class='pntg'>${PTG.map(t=>`<button type='button' data-t0='${t}' class='${T.includes(t)?'on':''}' aria-pressed='${T.includes(t)}'>${t}</button>`).join('')}</div>${x?"<div style='margin:4px 0;opacity:.8'>コメントは「追加工事・材料」の ✏️ 直す から入れます</div>":`<textarea id='pnx' rows='2' maxlength='${Math.max(PCM,c0.length)}' aria-label='写真のコメント' placeholder='コメント(任意・50文字まで)'>${esc(c0)}</textarea>`}<button type='button' class='btn p' id='pns'>タグ${x?'':'・コメント'}を保存</button>`;
  const val=()=>({c:x?c0:b.querySelector('#pnx').value.trim(),t:PTG.filter(t=>T.includes(t))}),ch=()=>JSON.stringify(val())!==JSON.stringify({c:c0,t:g0.t});
  b.querySelectorAll('[data-t0]').forEach(z=>z.onclick=()=>{const t=z.dataset.t0,i=T.indexOf(t);if(i<0)T.push(t);else T.splice(i,1);z.classList.toggle('on',i<0);z.setAttribute('aria-pressed',i<0)});
  b.querySelector('#pns').onclick=()=>{const p=P();if(!p){msg('この現場が見つかりません');return}if(!ch()){msg('変わった所はありません');return}const k='pn_'+f.id,v=pnC(val());if(v)p[k]=v;else delete p[k];save();o.remove();render();msgS('写真の説明を保存しました')};
- o._x=()=>{if(ch())askOK('保存せずに閉じますか?','入れたタグ・コメントは残りません。','閉じる',()=>o.remove());else o.remove()};
+ o._f=val;o._x=()=>{if(ch())askOK('保存せずに閉じますか?','入れたタグ・コメントは残りません。','閉じる',()=>o.remove());else o.remove()};
 }
 /* 写真・資料の中身。登録後に変わらないので、全部そろっている控えがあれば通信しない。直前に見た数枚は手元にも残す */
 const FCM=new Map();
@@ -88,7 +88,7 @@ async function openFV(id){
  try{
   let data;if(CLOUDX){data=await fcGet(f)}else{const r=await lreq('readonly',os=>os.get(id));data=r&&r.data||''}
   const b=document.getElementById('fvb');if(!b)return;
-  if(/^image\//.test(f.mime)&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(data)){b.innerHTML='<img src="'+data+'" style="max-width:100%;max-height:70vh"><br><button type="button" id="fvs" style="margin-top:8px;padding:10px 16px;border:0;background:none;color:#fff;font-size:14px;text-decoration:underline">⬇ スマホに取り込む</button>';const c=atob(data.slice(data.indexOf(',')+1)),w=new Uint8Array(c.length);for(let i=0;i<c.length;i++)w[i]=c.charCodeAt(i);const bl=new Blob([w],{type:f.mime});b.querySelector('#fvs').onclick=()=>saveBlob(PSAN(f.name).replace(/\.[^.]*$/,'')+'.jpg',bl)}else if(/^image\//.test(f.mime)){b.textContent='この画像は表示できません'}
+  if(/^image\//.test(f.mime)&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(data)){b.innerHTML='<img src="'+data+'" style="max-width:100%;max-height:70vh"><br><button type="button" id="fvs" style="margin-top:8px;padding:10px 16px;border:0;background:none;color:#fff;font-size:14px;text-decoration:underline">⬇ スマホに取り込む</button>'+(f.kind==='photo'&&!roNow()?'<button type="button" id="fve" class="btn p" style="display:block;width:100%;min-height:48px;margin:2px 0 10px;text-align:center">編集・落書き</button>':'');const ve=b.querySelector('#fve');if(ve)ve.onclick=()=>phOld(f,data,o._f?o._f():pnG(peS(f.pid),f.id),()=>o.remove());const c=atob(data.slice(data.indexOf(',')+1)),w=new Uint8Array(c.length);for(let i=0;i<c.length;i++)w[i]=c.charCodeAt(i);const bl=new Blob([w],{type:f.mime});b.querySelector('#fvs').onclick=()=>saveBlob(PSAN(f.name).replace(/\.[^.]*$/,'')+'.jpg',bl)}else if(/^image\//.test(f.mime)){b.textContent='この画像は表示できません'}
   else{/* 中身がプログラムとして動かないよう、PDF以外は「保存」だけにする */
    const k=data.indexOf(';base64,');if(k<0)throw new Error('形式');const bs=atob(data.slice(k+8)),u8=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u8[i]=bs.charCodeAt(i);
    const pdf=u8[0]===37&&u8[1]===80&&u8[2]===68&&u8[3]===70,u=URL.createObjectURL(new Blob([u8],{type:pdf?'application/pdf':'application/octet-stream'}));
@@ -113,7 +113,7 @@ function photosUI(p){let phC;
  lzPh(box.querySelector('.phg'),pv,phC);
  const inp=document.getElementById('xpf');inp.onchange=async()=>{const l=[...inp.files];inp.value='';const say=t=>{const m=document.getElementById('xmsg');if(m)m.textContent=t};say('写真を確かめています…');
   const seen=new Set(FL.items.filter(f=>f.kind==='photo'&&!hid.has(f.id)&&f.th).map(f=>f.th)),nw=[],du=[];for(const f of l){let t='';try{t=await shrink(f,360,.7)}catch(e){}if(t&&seen.has(t))du.push(f);else{if(t)seen.add(t);nw.push(f)}}say('');
-  if(!du.length)return upAsk(p,nw,'photo','');askOK('同じ写真があります','選んだ'+l.length+'枚のうち'+du.length+'枚は、もう入っている写真と同じです。'+(nw.length?'<br>「やめる」を押すと、新しい'+nw.length+'枚だけを入れます。':''),'同じ写真も入れる',()=>upAsk(p,l,'photo',''),()=>{if(nw.length)upAsk(p,nw,'photo','')})};
+  if(!du.length)return phNew(p,nw);askOK('同じ写真があります','選んだ'+l.length+'枚のうち'+du.length+'枚は、もう入っている写真と同じです。'+(nw.length?'<br>「やめる」を押すと、新しい'+nw.length+'枚だけを入れます。':''),'同じ写真も入れる',()=>phNew(p,l),()=>phNew(p,nw))};
  box.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>{st.ptg=b.dataset.ptg;render()});
 }
 const FTY=f=>{const n=(f.name||'').toLowerCase(),m=f.mime||'';if(/^image\//.test(m))return['IMG','#2f7fd6'];if(/\.pdf$/.test(n)||m==='application/pdf')return['PDF','#c0392b'];if(/\.(xlsx?|xlsm|csv)$/.test(n))return['XLS','#1f8a45'];if(/\.(docx?)$/.test(n))return['DOC','#2b5fb0'];if(/\.(pptx?)$/.test(n))return['PPT','#d2691e'];if(/\.(dwg|dxf|jww|jwc|sfc|zip|txt)$/.test(n))return[n.split('.').pop().toUpperCase().slice(0,3),'#6b7a74'];return['FILE','#6b7a74']};
@@ -146,45 +146,12 @@ ${L.map(f=>{const t=FTY(f);return `<div class='dfile' data-fv='${esc(f.id)}'><i 
   fa.querySelectorAll('[data-fpre]').forEach(b=>b.onclick=()=>{fa.f.value=b.dataset.fpre;fa.f.focus()});
  }
 }
-function topIO(p){
- const a=$('#app');if(!a||!CLOUDX)return;const old=document.getElementById('topio');if(old)old.remove();
- const me=me0(),mine=(p.visits||[]).find(v=>!v.out&&v.uid&&v.uid===window.MYUID);
- /* 前の日の履歴を見ているときは、入場を出さない(その日の入場と間違えないように) */if(st.tab==='visits'&&st.vday&&st.vday!==ld(new Date())&&!mine)return;
- const oth=mine?null:myIn(),d=document.createElement('div');d.id='topio';d.style.cssText='margin:10px 12px 0';
- const td=ld(new Date()),dn=me?(p.visits||[]).filter(v=>v.out&&vMe(v)&&ld(v.in)===td).sort((x,y)=>x.in<y.in?1:-1)[0]:null;
- d.className='pio'+(mine?' in':'');d.style.cssText='';
- d.innerHTML=`<div class='pih'><i>${lic('user')}</i><div><b>${me?esc(me)+'さん':'名前が未登録です'}</b><small>${!me?'入場を押すと、登録画面が出ます':mine?hm(mine.in)+' に入場しました'+(ld(mine.in)===td?'':'('+dt(mine.in)+')'):oth?'「'+esc(oth.v.site||oth.p.name)+'」に '+hm(oth.v.in)+' から入場中です。先にそちらを退場してください':dn?'本日 '+hm(dn.in)+' – '+hm(dn.out)+' に入場しました':'まだ入場していません'}</small></div><em class='${mine?'on':''}'>${mine?'入場中':oth?'別の現場':dn?'退場済み':'未入場'}</em></div>${oth?'':`<div class='pib'>${mine?'':`<button type='button' class='go' data-bin='1'>${lic('login')}入場する</button>`}<button type='button' class='${mine?'go':''}' data-bout='1' ${mine?'':'disabled'}>${lic('logout')}退場する</button></div>`}`;
- const pm=a.querySelector('.pmore');const hm0=st.tab==='home'&&document.getElementById('hmt');if(hm0){hm0.parentNode.insertBefore(d,hm0);return}a.insertBefore(d,(pm&&pm.nextSibling)||a.firstChild);
-}
 function visitsExt(p){
- const f=document.getElementById('fv');
- if(f&&CLOUDX){
-  const me=me0();
-  const d=document.createElement('div');d.id='bigio';
-  d.innerHTML=`<div class='row' style='display:block;text-align:center'><b>入場・退場は、画面の上のボタンで押せます</b><div style='font-size:13px;color:var(--sub);margin-top:4px'>${me?'<b>'+esc(me)+'</b> さんとして記録します':'名前が未登録です。入場を押すと登録画面が出ます'}</div></div>`;
-  f.parentNode.replaceChild(d,f);
- }
  if(!ADM())return;
  document.querySelectorAll('#app [data-vo],#app [data-vd]').forEach(b=>{const id=b.dataset.vo||b.dataset.vd;if(b.previousElementSibling&&b.previousElementSibling.dataset&&b.previousElementSibling.dataset.ve)return;const e=document.createElement('button');e.className='x';e.dataset.ve=id;e.textContent='✏️';e.style.marginRight='4px';b.parentNode.insertBefore(e,b);if(b.dataset.vo){const t=document.createElement('button');t.className='x';t.dataset.vdd=id;t.textContent='🗑';t.style.marginRight='4px';b.parentNode.insertBefore(t,b)}});
 }
 const lv=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
 function noName(){msg('名前の登録が必要です');if(window.showGateX&&!document.getElementById('gate'))window.showGateX('','お名前を入れてください')}
-function bigIn(){
- const me=me0();
- if(!me){noName();return}if(!meOK())return;
- const p=S.find(x=>x.id===st.pid);if(!p)return;p.visits=p.visits||[];
- if(p.visits.some(v=>!v.out&&v.uid&&v.uid===window.MYUID)){msg('すでにこの現場に入場中です');return}
- const ot=window.mine&&window.mine()[0];if(ot){msg('「'+(ot.v.site||ot.p.name)+'」に入場中です。先に退場してください');return}
- const m=(p.members||[]).find(x=>x.n===me),v={id:nid(),n:me,g:mG(p,m),in:new Date().toISOString(),out:null,uid:window.MYUID||''};
- p.visits.unshift(v);stamp(p,v,'in');save();render();msgS(me+'さん 入場しました '+hm(v.in));
-}
-function bigOut(){
- if(!meOK())return;
- const p=S.find(x=>x.id===st.pid);if(!p)return;
- const v=(p.visits||[]).find(x=>!x.out&&x.uid&&x.uid===window.MYUID);
- if(!v){msg('この現場に入場中の記録がありません');return}
- v.out=new Date().toISOString();stamp(p,v,'out');save();render();msgS(v.n+'さん 退場しました '+hm(v.out));
-}
 function openVE(id){
  let V=null,P=null;S.forEach(p=>(p.visits||[]).forEach(v=>{if(String(v.id)===String(id)){V=v;P=p}}));if(!V)return;
  const o=document.createElement('div');o.id='vem';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -306,7 +273,7 @@ function extRender(){
  if(!need)stopFL();
  if(st.pid){const p=S.find(x=>x.id===st.pid);if(!p)return;
   if(st.tab==='photos')photosUI(p);else if(st.tab==='docs')docsUI(p);else if(st.tab==='trash'||st.tab==='extra')watchFiles(p.id);else if(st.tab==='visits')visitsExt(p);
-  if(st.tab==='home'||st.tab==='visits')topIO(p);else{const t0=document.getElementById('topio');if(t0)t0.remove()}hbar(p);
+  hbar(p);
   return}
  if(st.t==='today')dailyUI();else if(st.t==='att')attExt()
 }
@@ -325,7 +292,6 @@ const TR='[data-del],[data-rd],[data-bd],[data-gd],[data-md],[data-pd],[data-vd]
  if(x=t('[data-ve]')){if(ADM())openVE(x.dataset.ve);return}
  if(x=t('[data-ves]')){if(ADM())saveVE(x.dataset.ves);return}
  if(x=t('[data-vec]')){const m=document.getElementById('vem');if(m)m.remove();return}
- if(x=t('[data-bin]')){e.stopPropagation();bigIn();return}
- if(x=t('[data-bout]')){e.stopPropagation();bigOut();return}
+
 },true);
 if(CLOUDX){document.head.insertAdjacentHTML('beforeend','<style>body.na [data-fd],body.na [data-ve],body.na [data-vdd]{display:none!important}</style>')}

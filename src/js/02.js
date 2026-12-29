@@ -54,14 +54,14 @@ function merge0(){
  paint();
 }
 /* 一覧・カレンダーなどに出る項目が同じか(チャット・報告・資料・ゴミ箱は一覧に出ない) */
-const lstSame=(a,b)=>['name','addr','status','start','end','doneAt','pic','arc','cv','tasks','members','groups','loc'].every(k=>cj(a[k])===cj(b[k]));
+const lstSame=(a,b)=>['name','addr','status','start','end','doneAt','pic','cg','arc','cv','tasks','members','groups','loc'].every(k=>cj(a[k])===cj(b[k]));
 /* 入力の途中では画面を描き直さない */
 let PDN=0,PUP=0,PTM=0;addEventListener('pointerdown',()=>{PDN=Date.now()},true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{PDN=0;PUP=Date.now()},true));
 function paint(){if(uiBusy()){PEND=1;return}if((PDN&&Date.now()-PDN<3000)||Date.now()-PUP<350){PEND=1;clearTimeout(PTM);PTM=setTimeout(()=>{if(PEND)paint()},250);return}PEND=0;render()}
 window.paintLater=paint;
 document.addEventListener('focusout',()=>{if(PEND)setTimeout(()=>{if(PEND)paint()},400)});
 let DEN=0;const den=e=>{window.LDSLOW=1;window.LDERR=e&&e.code==='permission-denied'?'この端末の登録を確かめています':'読み込みが途中で止まりました('+(e&&e.code||'不明')+')';if(!window.LOADED)setTimeout(paint,0);if(e&&e.code==='permission-denied'&&!DEN){DEN=1;if(window.onDenied)window.onDenied()}};
-window.wipeLocal=async()=>{S=[];XW={};RP={};RJ={};RV=RV1=RV2=[];RVX={};LVX.forEach(o=>o.un());LVX.clear();K.p={};K.v={};K.f={};RDY.p=0;EV=[];['genba-v1','genba-ev','wk-ok','wk-drf','wk-addd'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{await fs.terminate();await fs.clearPersistence()}catch(e){}};
+window.wipeLocal=async()=>{S=[];XW={};RP={};RJ={};RV=RV1=RV2=[];RVX={};LVX.forEach(o=>o.un());LVX.clear();K.p={};K.v={};K.f={};RDY.p=0;EV=[];['genba-v1','genba-ev','wk-ok','wk-drf','wk-addd','wk-io'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{await fs.terminate();await fs.clearPersistence()}catch(e){}};
 /* iPhoneのホーム画面アプリは、Googleの画面から結果が戻らない。Safariで本人がログインして作った1時間だけ有効なコードで引き継ぐ */
 const GP=firebase.auth.GoogleAuthProvider,IOSA=navigator.standalone===true;
 function lpop(id,h){const q=document.getElementById(id);if(q)q.remove();const o=document.createElement('div');o.id=id;o.className='msgb';o.style.cssText='position:fixed;inset:0;z-index:350;background:rgba(10,40,30,.88);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';o.innerHTML='<div style="background:var(--bffffff,#fff);color:var(--t222222,#222);border-radius:16px;padding:20px;width:100%;max-width:350px;font-size:14px;line-height:1.7;max-height:88vh;overflow:auto">'+h+'</div>';document.body.appendChild(o);return o}
@@ -161,7 +161,7 @@ const PTX={},PQ={};
 function sendP(id,c,o,r){
  const n=cleanP(JSON.parse(c),id)||JSON.parse(c),b=cleanP(JSON.parse(o),id)||JSON.parse(o),ch=[...new Set(Object.keys(n).concat(Object.keys(b)))].filter(k=>cj(n[k])!==cj(b[k]));if(!ch.length)return Promise.resolve(true);
  const plain=()=>{const u={};ch.forEach(k=>{u[k]=k in n?addOnly(k,n[k],b[k]||[])||n[k]:DEL()});return r.update(u).then(()=>true)},er=e=>{window.syncErr&&syncErr(e);setTimeout(merge,300);return false};
- const CK=['name','addr','status','start','end','pic'],hard=ch.some(k=>CK.includes(k)||LISTK.includes(k)&&Array.isArray(n[k])&&!addOnly(k,n[k],b[k]||[]));
+ const CK=['name','addr','status','start','end','pic','cg'],hard=ch.some(k=>CK.includes(k)||LISTK.includes(k)&&Array.isArray(n[k])&&!addOnly(k,n[k],b[k]||[]));
  if(!hard||navigator.onLine===false)return plain().catch(er);
  PTX[id]=(PTX[id]||0)+1;const fin=()=>{if(!--PTX[id])delete PTX[id]};
  return PQ[id]=(PQ[id]||Promise.resolve()).then(async()=>{const rj=RJ[id];let out=null;
