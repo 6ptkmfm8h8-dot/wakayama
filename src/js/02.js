@@ -88,28 +88,36 @@ window.askCode=askCode;window.admMail=()=>myMail();window.IOSA=IOSA;
 function codePage(){
  const o=lpop('lcg','<b style="font-size:17px">📱 アプリ用のコードを作る</b><div style="margin-top:8px">管理者のGoogleアカウントでログインすると、ホーム画面のTANEに入るためのコードが出ます。</div><button type="button" id="lgb" style="'+LG+'">Googleでログイン</button><div id="lge" role="status" style="color:var(--tb45309,#b45309);font-size:14px;line-height:1.7;min-height:20px;margin-top:8px"></div><button type="button" id="lgu" style="'+LW+';display:none">URLをコピー</button><button type="button" id="lgx" style="'+LW+'">閉じる</button>'),E=i=>o.querySelector(i),say=t=>{E('#lge').textContent=t};
  E('#lgx').onclick=()=>{location.replace(location.pathname)};
- const url=location.origin+location.pathname+'#code';let stop=()=>{};
+ const url=location.origin+location.pathname+'#code';let stop=()=>{},N=0;
  E('#lgu').onclick=async()=>{try{await navigator.clipboard.writeText(url);E('#lgu').textContent='✓ コピーしました'}catch(e){say(url)}};
- const login=()=>{stop();say('Googleの画面でアカウントを選んでください…');E('#lgu').style.display='none';
-  stop=gWatch(()=>say('ログインの結果を待っています…'),()=>{E('#lge').innerHTML=PVH;E('#lgu').style.display='block';E('#lgb').textContent='もう一度ログイン'});const done=stop;
-  au.signInWithPopup(gProv()).then(r=>{done();E('#lgu').style.display='none';const c=r&&r.credential||{},k=c.idToken?'TANE-i.'+c.idToken:c.accessToken?'TANE-a.'+c.accessToken:'';if(!k){say('コードを作れませんでした。もう一度お試しください');return}
-   /* コードはすぐ出す。管理者かどうかは裏で確かめ、違ったら引っこめる */
-   const b=E('#lgb'),h=document.createElement('div');b.textContent='コードをコピー';say((myMail()?'「'+myMail()+'」で':'')+'ログインできました。上の手順で進めてください。');
-   h.innerHTML='1.「コードをコピー」を押す<br>2. ホーム画面のTANEに戻る(最初の画面なら「管理者はこちら」を押す)<br>3.「貼り付けて進む」を押す<div style="color:var(--tdd3333,#d33);font-weight:700;margin-top:8px">このコードは、ほかの人に絶対に送らないでください。管理者として入れてしまいます(1時間で切れます)。</div>';o.firstChild.insertBefore(h,b);
-   b.onclick=async()=>{try{await navigator.clipboard.writeText(k);b.textContent='✓ コピーしました';say('ホーム画面のTANEに戻って「貼り付けて進む」を押してください')}catch(e){say('コピーできませんでした。もう一度押してください')}};
-   isAdmNow().then(v=>{if(v!==false)return;h.remove();b.textContent='別のアカウントでログイン';b.onclick=login;say('「'+(myMail()||'このアカウント')+'」は管理者ではありません。管理者のGoogleアカウントを選び直してください')})})
-  .catch(e=>{done();const c=e&&e.code||'';say(/popup-closed|cancelled/.test(c)?'Googleの画面が閉じました。もう一度押してください':/popup-blocked/.test(c)?'1回目はGoogleの画面が止められました。もう一度押すと開きます':/not-supported|web-storage/.test(c)?'この開き方ではログインできません。Safariのプライベートブラウズを切って、開き直してください':/network/.test(c)?'通信できませんでした。もう一度押してください':'ログインできませんでした('+c+')')})};
+ /* ログインの返事は、部品が端末に保存し終わる前でも、届いた時点でコードにする(iPhoneでは、Googleの画面から戻った後に保存が止まることがある)。
+    sg は、どこまで進んだか。届かない時の案内に番号で出す */
+ let sg=0,hp=null;const show=(k,m)=>{N++;stop();if(hp)hp.remove();E('#lgu').style.display='none';
+  const b=E('#lgb'),h=hp=document.createElement('div');b.textContent='コードをコピー';say((m?'「'+m+'」で':'')+'ログインできました。上の手順で進めてください。');
+  h.innerHTML='1.「コードをコピー」を押す<br>2. ホーム画面のTANEに戻る(最初の画面なら「管理者はこちら」を押す)<br>3.「貼り付けて進む」を押す<div style="color:var(--tdd3333,#d33);font-weight:700;margin-top:8px">このコードは、ほかの人に絶対に送らないでください。管理者として入れてしまいます(1時間で切れます)。</div>';o.firstChild.insertBefore(h,b);
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(k);b.textContent='✓ コピーしました';say('ホーム画面のTANEに戻って「貼り付けて進む」を押してください')}catch(e){say('コピーできませんでした。もう一度押してください')}}};
+ const F=window.fetch;window.fetch=function(u,x){const p=F.call(window,u,x);if(/^https:\/\/identitytoolkit\.googleapis\.com\/v1\/accounts:signInWithIdp/.test(String(u&&u.url||u))){sg=2;p.then(r=>r.clone().json()).then(j=>{sg=3;if(j&&j.oauthIdToken)show('TANE-i.'+j.oauthIdToken,j.email);else if(j&&j.oauthAccessToken)show('TANE-a.'+j.oauthAccessToken,j.email)}).catch(()=>{sg=4})}return p};
+ const login=()=>{const my=++N;stop();sg=1;say('Googleの画面でアカウントを選んでください…');E('#lgu').style.display='none';
+  stop=gWatch(()=>say('ログインの結果を待っています…'),()=>{E('#lge').innerHTML=PVH+'<div style="font-size:12px;margin-top:6px">(状態 '+sg+')</div>';E('#lgu').style.display='block';E('#lgb').textContent='もう一度ログイン'});
+  gPop().then(r=>{const c=r&&r.credential||{},k=c.idToken?'TANE-i.'+c.idToken:c.accessToken?'TANE-a.'+c.accessToken:'';
+   if(!hp){if(!k){stop();say('コードを作れませんでした。もう一度お試しください');return}show(k,myMail())}
+   /* 管理者かどうかは裏で確かめ、違ったら引っこめる */
+   isAdmNow().then(v=>{if(v!==false)return;if(hp)hp.remove();hp=null;const b=E('#lgb');b.textContent='別のアカウントでログイン';b.onclick=login;say('「'+(myMail()||'このアカウント')+'」は管理者ではありません。管理者のGoogleアカウントを選び直してください')})})
+  .catch(e=>{if(my!==N)return;stop();const c=e&&e.code||'';say(/popup-closed|cancelled/.test(c)?'Googleの画面が閉じました。もう一度押してください':/popup-blocked/.test(c)?'1回目はGoogleの画面が止められました。もう一度押すと開きます':/not-supported|web-storage/.test(c)?'この開き方ではログインできません。Safariのプライベートブラウズを切って、開き直してください':/network/.test(c)?'通信できませんでした。もう一度押してください':'ログインできませんでした('+c+')')})};
  E('#lgb').onclick=login;
 }
 if(location.hash==='#code'&&!IOSA)codePage();window.addEventListener('hashchange',()=>{if(location.hash==='#code'&&!IOSA)codePage()});
 /* 管理者ログインの画面。うまくいかない時は、理由と次の手順を消えずに見せる */
 const gProv=()=>{const p=new GP();try{p.setCustomParameters({prompt:'select_account'})}catch(e){}return p};
+/* iPhoneでは、アカウントを選んでいる途中でもGoogleの画面が「閉じた」と見えることがある。部品はそこから8秒であきらめ、後から届いた結果を捨てる。
+   そこで「閉じた」とは伝えず、結果が届くまで待つ。本当に閉じた時は gWatch が案内を出し、押し直せる */
+const gPop=()=>{const W=window.open,rs=()=>{if(window.open===X)window.open=W},X=(...a)=>{rs();const w=W.apply(window,a);return w?{closed:false,close(){try{w.close()}catch(e){}},focus(){try{w.focus()}catch(e){}}}:w};window.open=X;return au.signInWithPopup(gProv()).finally(rs)};
 /* 入ったアカウントが管理者かどうか、開き直す前に確かめる。通信できない時は null */
 const isAdmNow=async()=>{try{await Promise.race([fs.collection('projects').limit(1).get({source:'server'}),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),10000))]);return true}catch(e){return e&&e.code==='permission-denied'?false:null}};
 /* Googleの画面から戻ったのに結果が来ないとき、待たせっぱなしにしない。戻ってから数えて案内を出す */
 function gWatch(wait,lost){let on=1,t1=0,t2=0;const back=()=>{if(!on||document.visibilityState!=='visible')return;clearTimeout(t1);clearTimeout(t2);t1=setTimeout(()=>on&&wait(),1500);t2=setTimeout(()=>on&&lost(),12000)};document.addEventListener('visibilitychange',back);addEventListener('focus',back);const t3=setTimeout(()=>on&&document.visibilityState==='visible'&&lost(),45000);
  return()=>{on=0;[t1,t2,t3].forEach(clearTimeout);document.removeEventListener('visibilitychange',back);removeEventListener('focus',back)}}
-const PVH='ログインの結果が、この画面に届いていません。<br><b>Safariがプライベートブラウズ(アドレス欄が黒い)のときに起きやすいです。</b><br>1. 右下の□が重なったボタンを押す<br>2.「プライベート」から普通のタブに切り替える<br>3. 下のURLをコピーして、普通のタブで開く';
+const PVH='ログインの結果が、まだ届いていません。<b>「もう一度ログイン」を押してください。</b><br>何度も同じになるときは、プライベートブラウズをやめてください。<b>Safariがプライベートブラウズ(アドレス欄が黒い)のときに起きやすいです。</b><br>1. 右下の□が重なったボタンを押す<br>2.「プライベート」から普通のタブに切り替える<br>3. 下のURLをコピーして、普通のタブで開く';
 const myMail=()=>(au.currentUser&&au.currentUser.email)||'';
 window.admLogin=()=>{
  const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA),SF=ios?'Safari':'Chrome',url=location.origin+location.pathname;
@@ -120,12 +128,12 @@ window.admLogin=()=>{
  let bz=0,tm=0,sw=0;E('#lax').onclick=async()=>{clearTimeout(tm);if(sw){try{await au.signOut()}catch(e){}location.reload();return}o.remove()};
  E('#lau').onclick=async()=>{try{await navigator.clipboard.writeText(url);say('コピーしました。'+SF+'の上の欄に貼り付けて開いてください')}catch(e){say(url)}};
  if(!B)return;
- B.onclick=()=>{if(bz)return;bz=1;B.style.opacity=.6;say('Googleの画面でアカウントを選んでください…');clearTimeout(tm);
+ let N=0;B.onclick=()=>{if(bz)return;const my=++N;bz=1;B.style.opacity=.6;say('Googleの画面でアカウントを選んでください…');clearTimeout(tm);
   const end=gWatch(()=>say('ログインの結果を待っています…'),()=>{bz=0;B.style.opacity=1;B.textContent='もう一度ログイン';E('#las').style.color='#b45309';E('#las').innerHTML=PVH;help()});
   const fin=()=>{end();bz=0;B.style.opacity=1};
-  au.signInWithPopup(gProv()).then(async()=>{end();say('ログインできました。管理者か確かめています…');const k=await isAdmNow();
+  gPop().then(async()=>{end();say('ログインできました。管理者か確かめています…');const k=await isAdmNow();
    if(k===false){fin();sw=1;B.textContent='別のアカウントでログイン';say('「'+(myMail()||'このアカウント')+'」は管理者ではありません。管理者のGoogleアカウントを選び直してください。',1);return}
-   say('開いています…');location.reload()}).catch(e=>{fin();const c=e&&e.code||'';
+   say('開いています…');location.reload()}).catch(e=>{if(my!==N)return;fin();const c=e&&e.code||'';
    if(/popup-blocked/.test(c)){B.textContent='もう一度押して開く';say('1回目はGoogleの画面が止められました。もう一度押すと開きます。',1);return}
    say(/popup-closed|cancelled/.test(c)?'アカウントを選ぶ前に、Googleの画面が閉じました。もう一度押してください。':/network|timeout/.test(c)?'通信できませんでした。電波のよい所で、もう一度押してください。':/not-supported|web-storage/.test(c)?'この開き方ではログインできません。プライベートブラウズを切って、開き直してください。':'ログインできませんでした。この画面のスクショを送ってください('+(c||'不明')+')',1);if(!/popup-closed|cancelled/.test(c))help()})}};
 window.admLogout=async()=>{window.LEAVE=1;try{await Promise.race([fs.waitForPendingWrites(),new Promise(r=>setTimeout(r,4000))])}catch(e){}try{await fs.terminate();await fs.clearPersistence()}catch(e){}await au.signOut();location.reload()};
