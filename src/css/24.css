@@ -14,7 +14,7 @@ html.dk{--warnb:#3A291B;--warnt:#EAB583;--badb:#3A2321;--badt:#F0A79E}
 #app .btn .li,.mdl .btn .li{flex:none;width:20px;height:20px;margin:0}#app .btn:not(.p) .li.mr,.hsh .btn:not(.p) .li.mr{margin:0 8px 0 0}#app label.btn.p{display:flex!important}
 /* 小さい選択ボタン。選んでいるものは、うすい緑 */
 .chip,#app .chip,.mdl .chip{min-height:var(--h2);padding:0 14px;border:1px solid var(--c-line);border-radius:var(--rb)!important;background:var(--c-card);color:var(--c-text);font:400 14px/1.3 var(--ff);box-shadow:none!important}
-#app .chip.on,.mdl .chip.on,.fpr input:checked+span,.xwk .on,.mdl .xwk .on,#atp .atg .on{background:var(--c-soft)!important;border-color:var(--c-accent)!important;color:var(--c-accent)!important;font-weight:600!important;box-shadow:inset 0 0 0 .5px var(--c-accent)!important}
+#app .chip.on,.mdl .chip.on,.fpr input:checked+span,.xwk .on,.mdl .xwk .on{background:var(--c-soft)!important;border-color:var(--c-accent)!important;color:var(--c-accent)!important;font-weight:600!important;box-shadow:inset 0 0 0 .5px var(--c-accent)!important}
 .fhd .chip{flex:none;padding:0 12px}
 /* カード */
 #app .row,#app form,#app .dfile,#app .dfold,.hsh>.btn,.hsh>.hmo,#app .gantt,#app .drow{border:1px solid var(--c-line)!important;border-radius:var(--rc)!important;background:var(--c-card);box-shadow:none!important}
@@ -78,7 +78,6 @@ body.ls .pc.io1.me{border:1px solid var(--c-accent)}
 .hsh>.hmo{padding:14px 16px!important}.hmo>span{display:flex;align-items:center;gap:8px;font:500 15px/1.5 var(--ff)}.hmo>span .li{width:20px;height:20px;margin:0;color:var(--c-accent)}
 .drs{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--c-line)}.drs.a{background:var(--c-main)}.drs.b{background:var(--st1,#4a7fb5)}.drs.c{background:var(--warnt)}
 /* 出勤時間・退場 */
-#atp .atg button{min-height:48px;font-variant-numeric:tabular-nums}
 #fio .ick{gap:8px;margin:4px 0 12px}#fio .ick button{min-height:44px;border-radius:var(--rb)}
 #fio .iol{margin-top:8px}#fio>label[for=ioc]{display:block;margin-top:16px;padding-top:16px;border-top:1px solid var(--c-line)}
 #fio .btn.p{position:sticky;bottom:16px;z-index:2;min-height:52px;box-shadow:0 0 0 12px var(--c-bg),0 28px 0 12px var(--c-bg)!important}#fio .btn.p~*{position:relative;z-index:3}
@@ -165,3 +164,5 @@ html.dk #app .phx{background:rgba(20,26,23,.78);color:#fff!important}
 html:not(.dk) #app .grow .gd.sa{color:#2459a6!important}html:not(.dk) #app .grow .gd.su{color:#b3362d!important}
 #app .gbar.dn{opacity:1!important;background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55))!important}#app .gbar.dn span{color:#12352a!important}
 #app .tnm{opacity:1!important;color:var(--c-text)}#app .tnm[style],#app .tdn .tnm,#app s.tnm{color:var(--c-sub)!important}
+/* 出勤時間は1つだけ出し、押すと選べる */
+#atp .ath{position:relative;display:block;margin:0}#atp .ath small{position:absolute;left:16px;top:0;color:var(--c-sub);font:400 14px/64px var(--ff);pointer-events:none}#atp .ath select{display:block;width:100%;height:64px!important;min-height:64px;margin:0!important;padding:0 44px 0 96px!important;border:1px solid var(--c-line)!important;background-color:var(--c-card)!important;background-position:calc(100% - 14px) 50%!important;background-size:20px!important;color:var(--c-text)!important;font:600 28px/62px var(--ff)!important;font-variant-numeric:tabular-nums;text-align:right;text-align-last:right}

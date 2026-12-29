@@ -8,7 +8,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/30-AN';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/30-AO';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
