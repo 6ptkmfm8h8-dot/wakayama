@@ -20,18 +20,18 @@ textarea{min-height:0}
 .sec>.btn,.sec>a.btn{margin-bottom:6px!important}
 h3{font-size:14px;margin:10px 0 6px}
 nav{box-shadow:none!important;border-top:1px solid var(--ld9dedb,#d9dedb)!important}
-nav button{padding:5px 0 4px!important;font-size:11px!important}
-nav b{font-size:16px!important;height:20px!important;line-height:20px!important}
+nav button{font-size:11px!important}
+nav b{font-size:16px!important}
 nav button.on::before{height:2px!important}
 nav button.on b{transform:none!important}
 .kpi div{border-radius:4px!important;box-shadow:none!important}
 .gantt{border-radius:4px!important;box-shadow:none!important}
 .lbar{padding-left:10px!important;padding-right:10px!important}
 .sq{width:34px!important;height:34px!important;border-radius:4px!important;font-size:15px!important}
-.vt{width:32px!important;height:32px!important;border-radius:4px!important;font-size:15px!important}
+.vt{border-radius:4px!important;font-size:15px!important}
 .srt{font-size:12.5px!important}
 .cnt{font-size:12px}
-.badge{border-radius:3px!important;font-size:10.5px!important;padding:1px 6px!important}
+.badge{font-size:10.5px!important}
 /* sub tabs on project screen */
 #app>.menu button{padding:5px 10px!important;font-size:12px!important}
 button[id*=adm]{font-size:11px}

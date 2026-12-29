@@ -2,7 +2,7 @@
 #clk b{color:#e6c88f;font-size:17px;font-variant-numeric:tabular-nums}
 header{top:calc(env(safe-area-inset-top,0px) + 32px)!important}
 .ybar{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 6px;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
-.ybar button{flex:none;border:1px solid var(--ld9dedb,#d9dedb);background:var(--bffffff,#fff);color:var(--t17231e,#17231e);border-radius:4px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.ybar button{flex:none;border:1px solid var(--ld9dedb,#d9dedb);background:var(--bffffff,#fff);color:var(--t17231e,#17231e);border-radius:4px;font-size:13px;white-space:nowrap}
 .ybar button small{font-size:11px;color:var(--sub);margin-left:4px}
 .ybar button.on{background:var(--b17231e,#17231e);color:#fff;border-color:var(--l17231e,#17231e);box-shadow:inset 0 -2px 0 #b8975a}.ybar button.on small{color:#e6c88f}
 .ymb{margin:2px 12px 8px;background:var(--bffffff,#fff);border:1px solid var(--ld9dedb,#d9dedb);border-radius:4px;padding:8px}

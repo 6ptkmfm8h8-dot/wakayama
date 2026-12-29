@@ -152,3 +152,7 @@ html.dk #app .phx{background:rgba(20,26,23,.78);color:#fff!important}
 .gdet>summary::-webkit-details-marker{display:none}.gdet>summary{list-style:none}.gdet>summary::after{content:"";width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--c-sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.gdet[open]>summary::after{margin-bottom:-4px;transform:rotate(225deg)}
 /* うすい緑の上の補足文字は、少し濃くする(全配色で読める濃さ) */
 .io1.me .bd>small,.io1.me .ion span,.atr small,#app .seg button:not(.on),.cvs button:not(.on),.xft>div button:not(.on),.hsg button:not(.on),#app .cht .row.mine small,.pd3 small,.pgh small{color:color-mix(in srgb,var(--c-sub) 80%,var(--c-text))!important}
+/* 入力欄の角丸をボタンとそろえ、選択欄の矢印もほかの画面と同じ形にする */
+#app :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea),.mdl :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea){border-radius:var(--rb)!important}
+:is(#app,.mdl) select:not(.hm3 select,.pst select,.fpg select,#hst,[multiple],[disabled]){-webkit-appearance:none;appearance:none;padding-right:36px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23737f79' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")!important;background-size:16px!important;background-position:calc(100% - 12px) 50%!important;background-repeat:no-repeat!important}
+#app details.etc summary{padding:8px 0}#app .chips.hmf{margin-bottom:8px}

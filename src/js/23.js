@@ -175,6 +175,7 @@ document.addEventListener('click',e=>{const t=q=>e.target.closest(q);let b;
 document.addEventListener('change',e=>{const f=e.target;if(!f.dataset)return;
  if(f.dataset.dvf!==undefined){const l=f.files&&f.files[0];f.value='';if(l&&st.pid&&!roNow())dvAsk(st.pid,f.dataset.dvf,l)}
  else if(f.dataset.nc){const c=ntCfg(),k=f.dataset.nc,v=f.value;f.blur();if(!ADM())return;c[k]=v;if(c.e<=c.s){msg('終わる時刻は、始める時刻より後にしてください');render();return}etcP().cfg=c;save();render();msgS('お知らせの時刻を変えました')}});
-setTimeout(()=>{atLd();setInterval(atAsk,2000);setInterval(ntPop,20000);setTimeout(ntPop,7000)},0);
+// 全部の読み込みが終わってから始める(途中で始まると、出勤とお知らせの案内が動かない)
+addEventListener('DOMContentLoaded',()=>{atLd();setInterval(atAsk,2000);setInterval(ntPop,20000);setTimeout(ntPop,7000)});
 function dvOF(f){const p=S.find(x=>String(x.id)===String(f.pid));return p&&f.kind==='doc'?dvNew(p,f):null}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('etc'))st.eo=t.open},true);

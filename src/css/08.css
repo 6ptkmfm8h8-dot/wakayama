@@ -1,4 +1,4 @@
-#gear{margin-left:auto;position:relative;flex:none;width:44px;height:40px;margin-top:-8px;margin-bottom:-8px;margin-right:-8px;font-size:23px;line-height:1}
+#gear{margin-left:auto;position:relative;flex:none;width:44px;margin-top:-8px;margin-bottom:-8px;margin-right:-8px;font-size:23px;line-height:1}
 #gear i{position:absolute;right:6px;top:4px;width:10px;height:10px;border-radius:50%;background:#ff5a4d;border:1.5px solid var(--lffffff,#fff)}
 .dvw+.dvw{margin-top:0}
 .alk{display:block;margin:0 auto 26px;border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:12px}
