@@ -80,7 +80,7 @@ async function tKill(k,ids){
  const p=txP(k);if(!p)return;const T=(p.tr||[]).filter(t=>I.has(t.id)),X=xwA(p).filter(x=>x.del&&I.has('x|'+x.id)).map(x=>x.id),fi=new Set(T.filter(t=>t.k==='file').map(t=>t.v.id));
  if(fi.size||X.length)await fKill((await fDocs(k)).filter(f=>fi.has(f.id)||X.includes(String(f.cat||'').replace(/^x:/,''))&&/^x:/.test(f.cat||'')));
  for(const x of X)if(await xwPut(k,x,null)===false)throw{code:'unknown'};
- const q=txP(k),N=q?nxL(q,1).filter(n=>I.has('nt|'+n.k)):[];if(!q||!T.length&&!N.length)return;N.forEach(n=>nxP(q,n.k));q.tr=(q.tr||[]).filter(t=>!I.has(t.id));fi.forEach(i=>delete q['pn_'+i]);const n=Date.now();save();if((await Promise.all(SVP.filter(x=>x.t>=n).map(x=>x.p))).includes(false))throw{code:'unknown'}}
+ const q=txP(k),N=q?nxL(q,1).filter(n=>I.has('nt|'+n.k)):[];if(!q||!T.length&&!N.length)return;N.forEach(n=>nxP(q,n.k));q.tr=(q.tr||[]).filter(t=>!I.has(t.id));fi.forEach(i=>{delete q['pn_'+i];delete q['dv_'+i]});const n=Date.now();save();if((await Promise.all(SVP.filter(x=>x.t>=n).map(x=>x.p))).includes(false))throw{code:'unknown'}}
 const trIds=p=>(p.tr||[]).map(t=>t.id).concat(nxL(p,1).map(n=>'nt|'+n.k),xwA(p).filter(x=>x.del).map(x=>'x|'+x.id));
 /* 最後の確認。ボタンは赤にして、件数を入れる */
 function askKill(ti,L,note,n,yes){const red=()=>[...document.querySelectorAll('.mdl .btn.p:not(#fcl .btn)')].pop().classList.add('redp');

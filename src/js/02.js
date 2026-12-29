@@ -11,10 +11,12 @@ const cj=o=>{if(o===null||typeof o!=='object')return JSON.stringify(o);if(typeof
  const k=Object.keys(o).sort();let r='';for(let i=0;i<k.length;i++){const x=cj(o[k[i]]);if(x!==undefined)r+=(r?',':'')+JSON.stringify(k[i])+':'+x}return '{'+r+'}'};
 const K={p:{},v:{},f:{}},RDY={p:0,v1:0,v2:0,f:0},DEL=firebase.firestore.FieldValue.delete;
 let RP={},RJ={},RV=[],RF={},RV1=[],RV2=[],RVX={},PEND=0,FIRST=1;
-const vClean=s=>s.docs.map(d=>cleanV(d.data())).filter(Boolean);
-function rebuildV(){const m={};Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));LVX.forEach(o=>o.V.forEach(v=>{m[v.id]=v}));[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);merge()}
+/* 出勤・退勤(k:'d')は入退場とは別に、.a に分けて持つ */
+const vClean=s=>{const R=[],A=[];s.docs.forEach(d=>{const q=d.data();if(q&&q.k==='d'){const a=cleanA(q);if(a)A.push(a)}else{const v=cleanV(q);if(v)R.push(v)}});R.a=A;return R};let ATJ='';
+window.atRe=()=>{const m=new Map(),f=V=>(V.a||[]).forEach(a=>m.set(a.id,a));Object.keys(RVX).forEach(k=>f(RVX[k]));LVX.forEach(o=>f(o.V));[RV2,RV1].forEach(f);ATR=m;const j=cj([...m.values()]);if(j!==ATJ){ATJ=j;setTimeout(atChg,120)}};
+function rebuildV(){const m={};Object.keys(RVX).forEach(k=>RVX[k].forEach(v=>{m[v.id]=v}));LVX.forEach(o=>o.V.forEach(v=>{m[v.id]=v}));[RV1,RV2].forEach(a=>a.forEach(v=>{m[v.id]=v}));RV=Object.keys(m).map(k=>m[k]);window.atRe();merge()}
 /* 後から読み込んだ古い記録にも、直した内容・消した内容を反映する */
-const rvx=(id,o)=>Object.keys(RVX).forEach(k=>{if(RVX[k].some(v=>String(v.id)===id))RVX[k]=o?RVX[k].map(v=>String(v.id)===id?o:v):RVX[k].filter(v=>String(v.id)!==id)});
+const rvx=(id,o)=>Object.keys(RVX).forEach(k=>{if(RVX[k].some(v=>String(v.id)===id)){const a=RVX[k].a;RVX[k]=o?RVX[k].map(v=>String(v.id)===id?o:v):RVX[k].filter(v=>String(v.id)!==id);RVX[k].a=a}});
 const TL=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),15000))]);
 window.loadMonth=async mk=>{const ym=mk.split('-').map(Number),a=new Date(ym[0],ym[1]-1,1).toISOString(),b=new Date(ym[0],ym[1],1).toISOString();RVX[mk]=vClean(await TL(fs.collection('visits').where('in','>=',a).where('in','<',b).get()));rebuildV()};
 window.dropMonth=mk=>{if(RVX[mk]){delete RVX[mk];rebuildV()}};

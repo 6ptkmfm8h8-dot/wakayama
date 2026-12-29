@@ -13,7 +13,7 @@ function openTE(i){
   if(!g('n')||!g('s')||!g('e')){msg('工程名と日付を入れてください');return}
   if(g('e')<g('s')){msg('終了日が開始日より前になっています');return}
   o.remove();if(!z){msg('この工程は、ほかの人が直したか消しました。もう一度開いてください');render();return}
-  Object.assign(z,{n:g('n'),s:g('s'),e:g('e'),st:g('st'),et:g('et'),col:tcol(g('col'))});save();render();msgS('工程を直しました')};
+  const z0=Object.assign({},z);Object.assign(z,{n:g('n'),s:g('s'),e:g('e'),st:g('st'),et:g('et'),col:tcol(g('col'))});if(!z.done)scAdd(q,'task',z.n,z0,z);save();render();msgS('工程を直しました')};
 }
 document.addEventListener('click',e=>{let b;
  if((b=e.target.closest('[data-te]'))&&!roNow()){openTE(+b.dataset.te);return}

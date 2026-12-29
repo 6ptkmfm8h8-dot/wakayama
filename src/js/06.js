@@ -8,7 +8,7 @@ function askDel(el){
  document.body.appendChild(o);
 }
 const CLOUDX=typeof CLOUD!=='undefined'&&CLOUD;
-(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/29-AL';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
+(function(){const v=document.createElement('div');v.id='verb';v.textContent='ver 12/29-AM';v.style.cssText='position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 2px);font-size:9px;font-weight:400;color:#9DA7A1;opacity:.55;z-index:30;pointer-events:none';document.body.appendChild(v)})();
 const fsx=()=>firebase.firestore();
 const md=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const xm=v=>v.out?Math.max(0,Math.round((new Date(v.out)-new Date(v.in))/6e4)):0;
@@ -47,14 +47,15 @@ async function upFiles(p,list,kind,cat){
  const db=CLOUDX?fsx():null;let i=0,skip=[];SLOW=0;
  for(const f of list){i++;say('送っています '+i+'/'+list.length+' …');
   try{
-   let data,th='',mime=f.type||'';
+   const tt=f._tt!==undefined?f._tt:kind==='photo'?await exT(f._src||f):'',ex=Object.assign({},tt?{tt:tt}:{},f._vid?{vid:f._vid}:{});let data,th='',mime=f.type||'';
    if(/^image\//.test(mime)){[data,th]=await shrinks(f,[kind==='photo'?[1600,.8]:[2000,.82],[360,.7]]);mime='image/jpeg'}
    else{if(f.size>10*1024*1024){skip.push(f.name);continue}data=await readURL(f);if(!mime){mime='application/octet-stream'}}
-   if(!CLOUDX){const lid=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:f._by||me0(),uid:'',t:f._t||new Date().toISOString(),data:data}));continue}
+   if(!CLOUDX){const lid=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put(Object.assign({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:f._by||me0(),uid:'',t:f._t||new Date().toISOString(),data:data},ex)));continue}
    const id=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);/* 送り直しても同じ番号を使い、2枚にならないようにする */try{f._xid=id}catch(e){}const CH=700000,n=Math.ceil(data.length/CH);
    for(let g=0;g<n;g+=8){const b=db.batch();for(let k=g;k<Math.min(n,g+8);k++)b.set(db.collection('fchunks').doc(id+'_'+k),{fid:id,i:k,d:data.slice(k*CH,(k+1)*CH)});
    await TO(b.commit())}
-   await TO(db.collection('files').doc(id).set({id:id,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),n:n,th:th,by:f._by||me0(),uid:window.MYUID||'',t:f._t||new Date().toISOString()}));
+   const FD={id:id,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),n:n,th:th,by:f._by||me0(),uid:window.MYUID||'',t:f._t||new Date().toISOString()},fr=db.collection('files').doc(id);/* 撮影日時などの印が断られても、写真そのものは送る */
+   await TO(fr.set(Object.assign({},FD,ex)).catch(e=>{if(!e||e.code!=='permission-denied'||!Object.keys(ex).length)throw e;return fr.set(FD)}));
   }catch(e){say('失敗しました: '+(e.message||e));return list.slice(i-1)}
  }
  if(!CLOUDX){FL.pid=null;FL.un=null;await localLoad(p.id)}
@@ -83,7 +84,7 @@ async function openFV(id){
  const f=FL.items.find(x=>x.id===id);if(!f)return;
  const o=document.createElement('div');o.id='fvm';
  o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;color:#fff';
- o.innerHTML='<div id="fvb" style="max-width:100%;max-height:80vh;overflow:auto;text-align:center">読み込み中…</div><div style="margin-top:10px;font-size:12px">'+(xwCm(f)?'<div style="font-size:15px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(xwCm(f))+'</div>':'')+(f.kind==='photo'?'<div id="pnb"></div>':'')+esc(f.name)+'・'+esc(f.by||'')+'・'+md(f.t)+'</div><button type="button" data-fvx="1" style="margin-top:10px;padding:10px 24px;border-radius:20px;border:0;font-size:15px">閉じる</button>';
+ o.innerHTML='<div id="fvb" style="max-width:100%;max-height:80vh;overflow:auto;text-align:center">読み込み中…</div><div style="margin-top:10px;font-size:12px">'+(xwCm(f)?'<div style="font-size:15px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(xwCm(f))+'</div>':'')+(f.kind==='photo'?'<div id="pnb"></div>':'')+(dvOF(f)?'<div class="dvq">過去のバージョンです。最新版は「'+esc(dvOF(f).name)+'」です</div>':'')+esc(f.name)+'・'+esc(f.by||'')+(f.kind==='photo'?'<br>'+pgWhen(f):'・'+md(f.t))+'</div><button type="button" data-fvx="1" style="margin-top:10px;padding:10px 24px;border-radius:20px;border:0;font-size:15px">閉じる</button>';
  document.body.appendChild(o);if(f.kind==='photo')pnBox(o,f);
  try{
   let data;if(CLOUDX){data=await fcGet(f)}else{const r=await lreq('readonly',os=>os.get(id));data=r&&r.data||''}
@@ -109,8 +110,9 @@ function photosUI(p){let phC;
  const hid=TRF(p),ph=FL.items.filter(f=>f.kind==='photo'&&!hid.has(f.id)&&!hid.has(f.cat));
  const old=(p.photos||[]);if(st.ptp!==p.id){st.ptp=p.id;st.ptg=''}
  const tgs=PTG.filter(t=>ph.some(f=>pnG(p,f.id).t.includes(t)));if(!tgs.includes(st.ptg))st.ptg='';const pv=st.ptg?ph.filter(f=>pnG(p,f.id).t.includes(st.ptg)):ph,pcm=f=>pnG(p,f.id).c||xwCm(f);
- box.innerHTML=`${LNOTE()}<label class='btn p' style='display:block;text-align:center'>📷 写真を追加${CLOUDX?'(全員に共有されます)':''}<input type='file' id='xpf' accept='image/*' multiple hidden></label><div id='xmsg' style='font-size:12px;color:var(--sub);margin:6px 0;min-height:16px'></div>${tgs.length?`<div class='chips ptgs'>${['',...tgs].map(t=>`<button type='button' class='chip ${st.ptg===t?'on':''}' data-ptg='${t}'>${t||'すべて'}</button>`).join('')}</div>`:''}<div class='phg' style='display:grid;grid-template-columns:repeat(3,1fr);gap:6px'>${(st.phk===(p.id+'|'+st.ptg)||(st.phk=p.id+'|'+st.ptg,st.phn=0),pv.slice(0,Math.max(LZP,st.phn||0))).map(phC=f=>`<div data-fv='${esc(f.id)}' class='phc' style='position:relative'><img decoding='async' src='${esc(f.th)}' style='width:100%;height:104px;object-fit:cover;border-radius:8px;display:block'><div style='font-size:10px;color:var(--sub)'>${md(f.t)} ${esc(f.by||'')}${/^x:/.test(f.cat||'')?'・追加工事':''}</div>${pnG(p,f.id).t.length?`<div class='pnt'>${pnG(p,f.id).t.map(t=>`<i>${t}</i>`).join('')}</div>`:''}${pcm(f)?`<div class='pnc'>${esc(pcm(f))}</div>`:''}<button class='x phx' data-tx='file|${esc(f.id)}' aria-label='消す'>🗑</button></div>`).join('')||(FL.rdy?"<small>まだ写真がありません</small>":`<div style='grid-column:1/-1'>${flWait('写真')}</div>`)}</div>${old.length?`<h3 style='margin-top:16px'>この端末だけにある古い写真</h3><div class='grid' style='padding:6px 0'>${old.map((x,i)=>`<div class='pc'><img src='${esc(x.u)}' style='width:100%;height:120px;object-fit:cover;display:block'><div class='bd'><small>${esc(x.d)}</small> <button class='x' data-pd='${i}'>🗑</button></div></div>`).join('')}</div>`:''}`;
- lzPh(box.querySelector('.phg'),pv,phC);
+ const DL=pgDays(pv);phC=pgHTML(f=>`<div data-fv='${esc(f.id)}' class='phc' style='position:relative'><img decoding='async' src='${esc(f.th)}' style='width:100%;height:104px;object-fit:cover;border-radius:8px;display:block'><div style='font-size:10px;color:var(--sub)'>${md(pT(f))} ${esc(f.by||'')}${/^x:/.test(f.cat||'')?'・追加工事':''}</div>${pnG(p,f.id).t.length?`<div class='pnt'>${pnG(p,f.id).t.map(t=>`<i>${t}</i>`).join('')}</div>`:''}${pcm(f)?`<div class='pnc'>${esc(pcm(f))}</div>`:''}<button class='x phx' data-tx='file|${esc(f.id)}' aria-label='消す'>🗑</button></div>`);
+ box.innerHTML=`${LNOTE()}<label class='btn p' style='display:block;text-align:center'>📷 写真を追加${CLOUDX?'(全員に共有されます)':''}<input type='file' id='xpf' accept='image/*' multiple hidden></label><div id='xmsg' style='font-size:12px;color:var(--sub);margin:6px 0;min-height:16px'></div>${tgs.length?`<div class='chips ptgs'>${['',...tgs].map(t=>`<button type='button' class='chip ${st.ptg===t?'on':''}' data-ptg='${t}'>${t||'すべて'}</button>`).join('')}</div>`:''}${ph.length?`<div class='pgc'>写真 <small>${pv.length}枚</small></div>`:''}<div class='pgl'>${(st.phk===(p.id+'|'+st.ptg)||(st.phk=p.id+'|'+st.ptg,st.phn=0),DL.slice(0,Math.max(LZP,st.phn||0))).map(phC).join('')||(FL.rdy?"<small>まだ写真がありません</small>":flWait('写真'))}</div>${old.length?`<h3 style='margin-top:16px'>この端末だけにある古い写真</h3><div class='grid' style='padding:6px 0'>${old.map((x,i)=>`<div class='pc'><img src='${esc(x.u)}' style='width:100%;height:120px;object-fit:cover;display:block'><div class='bd'><small>${esc(x.d)}</small> <button class='x' data-pd='${i}'>🗑</button></div></div>`).join('')}</div>`:''}`;
+ lzPh(box.querySelector('.pgl'),DL,phC);
  const inp=document.getElementById('xpf');inp.onchange=async()=>{const l=[...inp.files];inp.value='';const say=t=>{const m=document.getElementById('xmsg');if(m)m.textContent=t};say('写真を確かめています…');
   const seen=new Set(FL.items.filter(f=>f.kind==='photo'&&!hid.has(f.id)&&f.th).map(f=>f.th)),nw=[],du=[];for(const f of l){let t='';try{t=await shrink(f,360,.7)}catch(e){}if(t&&seen.has(t))du.push(f);else{if(t)seen.add(t);nw.push(f)}}say('');
   if(!du.length)return phNew(p,nw);askOK('同じ写真があります','選んだ'+l.length+'枚のうち'+du.length+'枚は、もう入っている写真と同じです。'+(nw.length?'<br>「やめる」を押すと、新しい'+nw.length+'枚だけを入れます。':''),'同じ写真も入れる',()=>phNew(p,l),()=>phNew(p,nw))};
@@ -122,7 +124,7 @@ function docsUI(p){
  const fm=document.getElementById('fd');if(!fm)return;const box=fm.closest('.sec');if(!box)return;
  watchFiles(p.id);
  const hid=TRF(p),ds=FL.items.filter(f=>f.kind==='doc'&&!hid.has(f.id));
- const inF=n=>ds.filter(f=>(f.cat||'未分類')===n);
+ const inF=n=>dvG(p,ds.filter(f=>(f.cat||'未分類')===n));
  const cur=st.df,un=inF('未分類').length;
  const PRE=['図面','仕様書','申請書類','配線図','施工写真','その他'];
  if(cur&&(p.docs.some(d=>d.f===cur)||cur==='未分類')){
@@ -130,7 +132,7 @@ function docsUI(p){
   box.innerHTML=`${LNOTE()}<div class='dh'><button type='button' class='x dback' data-df=''>‹ 資料</button><div class='dt'>${esc(cur)}<small>${L.length}件</small></div></div>
 <div class='dadd'><label class='dbtn'><span>＋</span>ファイルを追加<small>PDF・Excel・Word・画像など</small><input type='file' id='xdf' multiple hidden></label><label class='dbtn'><span>📷</span>撮影して追加<small>カメラで撮影</small><input type='file' id='xdc' accept='image/*' capture='environment' hidden></label></div>
 <div id='xdrop' class='ddrop'>パソコンの場合は、ここにファイルをドラッグしても追加できます</div><div id='xmsg' class='dmsg'></div>
-${L.map(f=>{const t=FTY(f);return `<div class='dfile' data-fv='${esc(f.id)}'><i class='dty' style='background:${t[1]}'>${esc(t[0])}</i><div class='dfn'><b>${esc(f.name)}</b><small>${esc(f.by||'')}・${md(f.t)}・${FSZ(f.size||0)}</small></div><button type='button' class='x' data-tx='file|${esc(f.id)}' aria-label='消す'>🗑</button></div>`}).join('')||flWait('資料')||"<div class='dempty'>まだ入っていません</div>"}`;
+${L.map(g=>dvRow(p,g)).join('')||flWait('資料')||"<div class='dempty'>まだ入っていません</div>"}`;
   const go=l=>{if(l.length)upAsk(p,l,'doc',cur)};
   const a=document.getElementById('xdf'),c=document.getElementById('xdc');
   a.onchange=()=>{const l=[...a.files];a.value='';go(l)};c.onchange=()=>{const l=[...c.files];c.value='';go(l)};

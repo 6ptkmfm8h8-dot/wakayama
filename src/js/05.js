@@ -65,7 +65,7 @@ function openEdit(id){
   if(!Object.keys(u).length){o.remove();return}
   if(u.d||u.e){u.d=d;u.e=en;const n=dGap(x.d,d),as={};Object.keys(x.as||{}).forEach(k=>{const q=dAdd(k,n);if(q>=d&&q<=en)as[q]=x.as[k]});u.as=as}
   if(u.cs){u.c=cs[0]}
-  const fin=()=>{Object.assign(x,u);saveEv();EVS(x.id,u);if(st.cd<x.d||st.cd>x.e){st.cd=x.d;st.cm=x.d.slice(0,7)}o.remove();render();msgS('予定を直しました')};
+  const fin=()=>{if('d' in u||'e' in u||'ts' in u||'te' in u){const y=Object.assign({},x,u),a=scQ(x),b=scQ(y);if(JSON.stringify(a)!==JSON.stringify(b))u.sc=scEv(x,y,u.as)}Object.assign(x,u);saveEv();EVS(x.id,u);if(st.cd<x.d||st.cd>x.e){st.cd=x.d;st.cm=x.d.slice(0,7)}o.remove();render();msgS('予定を直しました')};
   if(u.d||u.e||'ts' in u||'te' in u){const y=Object.assign({},x,u),hit=[],as={};Object.keys(y.as||{}).forEach(q=>Object.keys(y.as[q]).forEach(k=>{const n=y.as[q][k],z=evBy(n,q,x,y)[0];if(z)hit.push([n,q,z]);else(as[q]=as[q]||{})[k]=n}));
    if(hit.length){askOK('担当の時間が重なります',hit.slice(0,5).map(h=>esc(h[0])+'さん: '+(+h[1].slice(5,7))+'/'+(+h[1].slice(8))+' '+evL(h[2],h[1])).join('<br>')+(hit.length>5?'<br>ほか'+(hit.length-5)+'件':'')+'<br>重なる日の担当から外して保存しますか?','外して保存',()=>{u.as=as;fin()});return}}
   fin()};
@@ -185,7 +185,7 @@ if(typeof CLOUD!=='undefined'&&CLOUD){
  claude.use('db').then(fs=>{
   /* 予定の変更も、名前が入れ替わった画面からは送らない */const gd=f=>(...a)=>{if(!meOK()){pend(Promise.resolve(false));return}return f(...a)};setTimeout(()=>{EVW=gd(EVW);EVS=gd(EVS);EVD=gd(EVD);EVU=gd(EVU)},0);
   const pe=q=>pend(q.then(()=>true).catch(e=>{syncErr(e);return false}));EVW=ev=>pe(fs.collection('events').doc(String(ev.id)).set(ev));
-  EVS=(id,u)=>pe(fs.collection('events').doc(String(id)).update(u));
+  EVS=(id,u)=>{const r=fs.collection('events').doc(String(id));/* お知らせの印が断られても、予定の変更そのものは送る */pe(r.update(u).catch(e=>{if(!e||e.code!=='permission-denied'||!('sc' in u))throw e;const w=Object.assign({},u);delete w.sc;return r.update(w)}))};
   EVD=id=>pe(fs.collection('events').doc(String(id)).delete());
   EVU=ups=>{const g={},b=fs.batch();ups.forEach(u=>{(g[u[0]]=g[u[0]]||{})[u[1]]=u[2]===null?firebase.firestore.FieldValue.delete():u[2]});Object.keys(g).forEach(i=>b.update(fs.collection('events').doc(i),g[i]));pe(b.commit())};
   window.regPerson=()=>{const n=me0();if(!n||!window.MYUID)return;fs.collection('people').doc(window.MYUID).set({n:n,t:new Date().toISOString()}).catch(()=>{})};
