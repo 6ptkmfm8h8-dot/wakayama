@@ -21,10 +21,10 @@ document.addEventListener('click',e=>{let b;
  if((b=e.target.closest('[data-vday]'))&&!b.disabled){st.vday=b.dataset.vday;render()}
 });
 /* だれでも直せる・消せる物と、管理者だけの物の案内 */
-const TB='消した物は「その他」の「ゴミ箱」から戻せます。',DELT={gantt:'この工程表は全員が直せます。まちがえたら、「リスト」の ✏️ で直す、🗑 で消せます。'+TB,photos:'まちがえた写真は 🗑 で消せます。'+TB,docs:'まちがえた資料は 🗑 で消せます。'+TB,extra:'登録した内容は全員が直せます。消した物は「その他」の「ゴミ箱」から戻せます。',rep:'報告は、だれが書いたものでも全員が直せます。まちがえたら、✏️ で直す、🗑 で消せます。'+TB,members:'✏️ で直す、🗑 で消せます。'+TB,groups:TB,visits:'人の名前を押すと、作業内容が開きます。✏️ で直す、🗑 で消せます。'+TB+'入退場の時刻の修正と削除は、管理者だけができます。',info:'案件そのものの削除は、管理者だけができます。'};
+const TB='消した物は「その他」の「ゴミ箱」から戻せます。',DELT={gantt:'この工程表は全員が直せます。まちがえたら、「リスト」の ✏️ で直す、🗑 で消せます。'+TB,photos:'まちがえた写真は 🗑 で消せます。'+TB,docs:'まちがえた資料は 🗑 で消せます。'+TB,extra:'登録した内容は全員が直せます。消した物は「その他」の「ゴミ箱」から戻せます。',rep:'日報は、だれが書いたものでも全員が直せます。まちがえたら、✏️ で直す、🗑 で消せます。'+TB,members:'✏️ で直す、🗑 で消せます。'+TB,groups:TB,visits:'人の名前を押すと、作業内容が開きます。✏️ で直す、🗑 で消せます。'+TB+'入退場の時刻の修正と削除は、管理者だけができます。',info:'案件そのものの削除は、管理者だけができます。'};
 /* スマホの「戻る」で、アプリの外ではなく1つ前の画面へ */
 const HSID=String(Date.now());let HS=[],HI=0,HIGN=0;
-const hView=()=>({t:st.t,pid:st.pid,tab:st.pid?st.tab:''}),hKey=v=>[v.t,v.pid||'',v.pid?(v.tab==='home'?'h':'x'):''].join('|');
+const hView=()=>({t:st.t,pid:st.pid,tab:st.pid?st.tab:''}),hKey=v=>[v.t,v.pid||'',v.pid?(pMain(v.tab)?'h':'x'):''].join('|');
 function hPut(m){try{history[m]({s:HSID,i:HI},'')}catch(e){}}
 function hNav(){const v=hView(),k=hKey(v);
  if(!HS.length){HS=[v];HI=0;hPut('replaceState');return}

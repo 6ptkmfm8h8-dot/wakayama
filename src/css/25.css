@@ -1,0 +1,44 @@
+/* ===== 2027-01-03 UI・UXの見直し =====
+   色: メイン#267358 文字#26352F 背景#F4F6F5 境界線#DDE4E0 警告#D34C4C(文字は読める濃さに少し濃く)
+   文字: 本文14〜16 画面タイトル20   ボタン48〜52   角丸12   左右の余白16   影とグラデーションは使わない */
+html:not(.dk):not([data-cl]){--c-bg:#F4F6F5;--c-main:#267358;--c-accent:#267358;--c-text:#26352F;--c-sub:#5C6964;--c-line:#DDE4E0;--c-soft:#E3EEE9;--st2:#267358}
+html{--rc:12px;--rb:12px;--r-card:12px;--r-panel:12px;--r-btn:12px;--badt:#B93A3A}
+html.dk{--badt:#F0A79E}
+html:not([data-cl]){--p-bg:#F4F6F5;--p-main:#267358}
+#app *,.mdl *,nav,header{text-shadow:none}
+.pc,.row,.btn,.xfa,.gbar,.atc,.pgd,.ats button,nav,header,.tile,#hbar{box-shadow:none!important}
+html:not(.dk) :is(.atc,.pgd,.ats button){border:1px solid var(--c-line)!important}
+#app .gbar{background-image:none}.gb,.prog i{background-image:none!important}
+#app small,.mdl small,.drm small{font-size:13px!important}
+#app :is(.cmd,.gt,.clg,.pgr,.ats,.x,.dvu) small,.mdl .clg small{font-size:12px!important}
+/* ホーム */
+body.ls .hmg{padding:12px 16px 10px}.hmn>b:not(.rol){display:flex;align-items:baseline;gap:8px;font:600 20px/1.4 var(--ff)}.hmn>b small{font:400 13px/1.4 var(--ff)!important;color:var(--c-sub)}
+.hdy,.tdy{margin:0 16px 12px}
+.hdy{border:1px solid var(--c-line);border-radius:12px;background:var(--c-card)}
+.hda{display:flex;align-items:center;gap:12px;padding:14px 16px}.hda>div{flex:1;min-width:0}.hda small{display:block;color:var(--c-sub)}.hda b{display:block;font:600 17px/1.5 var(--ff);color:var(--c-text)}.hda b.on{color:var(--c-accent)}.hda span{display:block;font:400 14px/1.5 var(--ff);color:var(--c-sub);font-variant-numeric:tabular-nums}
+.hdb{flex:none;min-width:116px;min-height:50px;padding:0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-accent);font:500 16px/1 var(--ff);white-space:nowrap}.hdb.p{border-color:var(--c-main);background:var(--c-main);color:#fff}
+.hdw,.hdr{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 12px 0 16px;border:0;border-top:1px solid var(--c-line);background:none;color:var(--c-text);text-align:left;cursor:pointer}.hdw{color:var(--warnt);font:500 14px/1.4 var(--ff)}.hdw span,.hdr small{flex:1}.hdr small{font-size:14px!important;color:var(--c-text)}.hdr span{font:500 14px/1.4 var(--ff)}.hdr .ng{color:var(--warnt)}.hdr .ok{color:var(--c-accent)}.hdr .li,.hdw .li{margin:0;color:var(--c-sub)}.hdw .li:first-child{color:inherit}
+.hdy>.hdr:first-child{border-top:0}
+.tdy{display:grid;gap:8px;margin-top:20px}.tdy[hidden],.cgn[hidden]{display:none!important}.tdy h2,.hml h2{margin:0;font:600 16px/1.5 var(--ff)}.hml h2 button{font:600 16px/1.5 var(--ff)!important}
+.tde{padding:20px 0;color:var(--c-sub);font-size:14px;text-align:center}
+body.ls .pc.io1{padding:12px 8px 12px 16px;cursor:pointer}body.ls .pc.io1:active{background:var(--c-soft)}body.ls .pc.io1 .bd>b{font:600 16px/1.45 var(--ff)!important}body.ls .pc.io1 .bd{padding:0!important}
+.iob,.iox .iob{min-height:48px;border-radius:12px;font-size:15px}.grid .iob:not(.out){background:var(--c-card);color:var(--c-accent);border:1px solid var(--c-accent)}
+.fvs{display:inline-flex;color:#a06a00}.fvs .li{width:16px;height:16px;margin:0;fill:currentColor}html.dk .fvs{color:#e6c05a}
+/* 案件の中: 案件名とタブを上に固定する */
+body.pd header .pht b{font:600 18px/1.35 var(--ff);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}body.pd header .pht small{font-size:13px}
+body.pd #app .ptab{position:sticky;top:var(--hdh,57px);z-index:4;display:flex!important;gap:0!important;max-width:none;margin:0;padding:0 8px!important;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;background:var(--c-bg);border-bottom:1px solid var(--c-line);scrollbar-width:none}
+body.pd #app .ptab button{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 13px!important;border-radius:0!important;background:none!important;color:var(--c-sub)!important;font:500 15px/1 var(--ff)!important;letter-spacing:0;border-bottom:2px solid transparent!important}body.pd #app .ptab button.on{color:var(--c-accent)!important;font-weight:600!important;border-bottom-color:var(--c-accent)!important}
+body.pd #app .ptab em{position:static!important;box-shadow:none}
+.pdw{padding-top:12px}.pdw .pcv{width:100%!important;max-width:none;margin:0;max-height:200px}.pnm{margin-top:8px}.pnm .pad{flex:1;min-width:0;margin:0!important}
+.rpk{display:flex;gap:8px;margin:0 -16px;padding:0 16px 4px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none}.rpk button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-text);font:400 14px/1 var(--ff)}.rpk .on{border-color:var(--c-accent);background:var(--c-soft);color:var(--c-accent);font-weight:600}
+.pht .cvt{font-size:20px}
+@media(max-width:374px){.hda{padding:12px}.hdb{min-width:100px;padding:0 10px}body.pd #app .ptab button{padding:0 10px!important;font-size:14px!important}}
+#app label>em:not(.rq1){margin-left:8px}
+body.pd #app .ptab button.on,html.dk body.pd #app .ptab button.on{background:none!important}
+body.pd #app>.ptab+.sec,body.pd #app>.ptab~.sec:not([style*="display:none"]){padding-top:16px!important}
+body.pd #app .ptab~.sec>h3:first-child{margin-top:0}
+.pdw .pcv{max-height:168px}.pd3{margin-top:12px!important}
+body.ls #app .grid{padding-bottom:16px!important}
+#app .cht{min-height:calc(100dvh - 164px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.xo1 small{font-size:12px!important}
+#app #fr .rpk{margin:0;padding:0 0 4px}
