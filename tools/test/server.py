@@ -13,7 +13,8 @@ with sync_playwright() as p:
   b=p.chromium.launch()
   def page(db,ls,P={}):
     c=b.new_context(viewport={'width':390,'height':844},locale='ja-JP',timezone_id='Asia/Tokyo',service_workers='block');pg=c.new_page();pg.er=[];pg.on('pageerror',lambda e:pg.er.append(str(e)[:200]));pg.on('console',lambda m:pg.er.append('CSP '+m.text[:120]) if 'Content Security' in m.text else 0)
-    pg.route('**/*',lambda r:r.continue_() if 'localhost' in r.request.url else r.fulfill(body=stub if 'app-compat' in r.request.url else '',content_type='text/javascript') if 'gstatic' in r.request.url else r.abort())
+    page_html=__import__('re').sub(r' integrity="sha384[^"]+"','',open(ROOT+'/index.html').read())  # にせ部品を使うので、試験の時だけ照合を外す
+    pg.route('**/*',lambda r:r.fulfill(body=page_html,content_type='text/html; charset=utf-8') if r.request.url.endswith('/index.html') else r.continue_() if 'localhost' in r.request.url else r.fulfill(body=stub if 'app-compat' in r.request.url else '',content_type='text/javascript') if 'gstatic' in r.request.url else r.abort())
     pg.add_init_script("if(!sessionStorage.ini){sessionStorage.ini=1;sessionStorage.fbD="+json.dumps(json.dumps(db))+";sessionStorage.fbP="+json.dumps(json.dumps(P))+";for(const[k,v]of Object.entries("+json.dumps(ls)+"))localStorage.setItem(k,v)}");pg.goto('http://localhost:8124/index.html');pg.wait_for_timeout(2500);return pg
   ok={'wk-ok':'1','wk-name':'山田','wk-ats':'x'}
   pg=page(D,ok);ev=pg.evaluate
