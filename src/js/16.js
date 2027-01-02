@@ -19,5 +19,5 @@ function whoBox(){
   if(inn){msg('入場中です。先に退場してください');return}
   if(k==='n'){o.remove();window.showGateX(n,'新しいお名前を入れてください'+(ADM()?'':'。変えたあと、管理者の承認が必要です'));const g=document.getElementById('gate');if(g){const c=document.createElement('button');c.type='button';c.textContent='やめる';c.style.cssText='width:100%;border:0;background:none;padding:14px 0 0;font-size:14px;color:var(--t666666,#666)';c.onclick=()=>g.remove();g.firstChild.appendChild(c)}return}
   if(navigator.onLine===false){msg('電波のよい所でログアウトしてください');return}
-  o.remove();askOK('ログアウトしますか?','この端末から名前と登録を消します。もう一度使うときは、登録が必要です。','ログアウト',async()=>{msg('ログアウトしています…',9000);xwDs().forEach(x=>xwDDel(x.id));['wk-ok','wk-name','genba-me','wk-xwd','wk-apply','wk-drf'].forEach(x=>{try{localStorage.removeItem(x)}catch(e){}});try{await window.admLogout()}catch(e){location.reload()}})}}
+  o.remove();askOK('ログアウトしますか?','この端末から名前と登録を消します。もう一度使うときは、登録が必要です。','ログアウト',async()=>{msg('ログアウトしています…',9000);xwDs().forEach(x=>xwDDel(x.id));['wk-ok','wk-name','genba-me','wk-xwd','wk-apply','wk-drf','wk-fds','wk-flt'].forEach(x=>{try{localStorage.removeItem(x)}catch(e){}});try{await window.admLogout()}catch(e){location.reload()}})}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-who]'))whoBox();if(e.target.closest('[data-rl]'))location.reload()});
