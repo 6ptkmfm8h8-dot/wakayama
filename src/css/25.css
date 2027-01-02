@@ -13,14 +13,13 @@ html:not(.dk) :is(.atc,.pgd,.ats button){border:1px solid var(--c-line)!importan
 #app :is(.cmd,.gt,.clg,.pgr,.ats,.x,.dvu) small,.mdl .clg small{font-size:12px!important}
 /* ホーム */
 body.ls .hmg{padding:12px 16px 10px}.hmn>b:not(.rol){display:flex;align-items:baseline;gap:8px;font:600 20px/1.4 var(--ff)}.hmn>b small{font:400 13px/1.4 var(--ff)!important;color:var(--c-sub)}
-.hdy,.tdy{margin:0 16px 12px}
+.hdy{margin:0 16px 12px}
 .hdy{border:1px solid var(--c-line);border-radius:12px;background:var(--c-card)}
 .hda{display:flex;align-items:center;gap:12px;padding:14px 16px}.hda>div{flex:1;min-width:0}.hda small{display:block;color:var(--c-sub)}.hda b{display:block;font:600 17px/1.5 var(--ff);color:var(--c-text)}.hda b.on{color:var(--c-accent)}.hda span{display:block;font:400 14px/1.5 var(--ff);color:var(--c-sub);font-variant-numeric:tabular-nums}
 .hdb{flex:none;min-width:116px;min-height:50px;padding:0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-card);color:var(--c-accent);font:500 16px/1 var(--ff);white-space:nowrap}.hdb.p{border-color:var(--c-main);background:var(--c-main);color:#fff}
 .hdw,.hdr{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 12px 0 16px;border:0;border-top:1px solid var(--c-line);background:none;color:var(--c-text);text-align:left;cursor:pointer}.hdw{color:var(--warnt);font:500 14px/1.4 var(--ff)}.hdw span,.hdr small{flex:1}.hdr small{font-size:14px!important;color:var(--c-text)}.hdr span{font:500 14px/1.4 var(--ff)}.hdr .ng{color:var(--warnt)}.hdr .ok{color:var(--c-accent)}.hdr .li,.hdw .li{margin:0;color:var(--c-sub)}.hdw .li:first-child{color:inherit}
 .hdy>.hdr:first-child{border-top:0}
-.tdy{display:grid;gap:8px;margin-top:20px}.tdy[hidden],.cgn[hidden]{display:none!important}.tdy h2,.hml h2{margin:0;font:600 16px/1.5 var(--ff)}.hml h2 button{font:600 16px/1.5 var(--ff)!important}
-.tde{padding:20px 0;color:var(--c-sub);font-size:14px;text-align:center}
+.cgn[hidden]{display:none!important}.hml h2{margin:0;font:600 16px/1.5 var(--ff)}.hml h2 button{font:600 16px/1.5 var(--ff)!important}
 body.ls .pc.io1{padding:12px 8px 12px 16px;cursor:pointer}body.ls .pc.io1:active{background:var(--c-soft)}body.ls .pc.io1 .bd>b{font:600 16px/1.45 var(--ff)!important}body.ls .pc.io1 .bd{padding:0!important}
 .iob,.iox .iob{min-height:48px;border-radius:12px;font-size:15px}.grid .iob:not(.out){background:var(--c-card);color:var(--c-accent);border:1px solid var(--c-accent)}
 .fvs{display:inline-flex;color:#a06a00}.fvs .li{width:16px;height:16px;margin:0;fill:currentColor}html.dk .fvs{color:#e6c05a}
