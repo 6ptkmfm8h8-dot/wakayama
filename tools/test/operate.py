@@ -17,11 +17,11 @@ with sync_playwright() as p:
   pg.click('#atp [data-tmk]'); W(500); T('出勤後は「出勤中」と退勤ボタン','出勤中' in txt('.hda') and '退勤する' in txt('.hda'))
   # 入場→本日の現場へ
   pg.locator('.pc',has_text='サンプルB邸').locator('.iob').click(); W(500)
-  T('入場した現場が「本日の現場」に出る','サンプルB邸' in txt('.tdy')); T('下の一覧と重複しない',pg.locator('.pc',has_text='サンプルB邸').count()==1); T('件数は全件のまま',txt('.cnt')=='3件')
+  T('「本日の現場」の欄がない','本日の現場' not in txt('#app'));T('入場した現場が一覧の一番上に出る','サンプルB邸' in txt('.grid .pc')); T('下の一覧と重複しない',pg.locator('.pc',has_text='サンプルB邸').count()==1); T('件数は全件のまま',txt('.cnt')=='3件')
   T('入場は1件だけ記録',ev("S.reduce((t,p)=>t+(p.visits||[]).filter(v=>!v.out).length,0)")==1)
   pg.screenshot(path='/tmp/t_in.png')
   # 検索で本日の現場も出る
-  pg.click('#sqb'); pg.fill('#sqi','B邸'); W(); T('検索で本日の現場も見つかる',pg.locator('#app .grid .pc:visible').count()==1 and not pg.locator('.tdy').is_visible())
+  pg.click('#sqb'); pg.fill('#sqi','B邸'); W(); T('検索で入場中の現場も見つかる',pg.locator('#app .grid .pc:visible').count()==1)
   pg.locator('.grid .pc .bd').first.click(); W(); T('カードを押すと詳細',ev("st.pid!==null")); T('案件名が上に出る','サンプルB邸' in txt('header .pht b'))
   pg.click('#bk'); W(); T('戻っても検索条件が残る',pg.input_value('#sqi')=='B邸'); pg.reload(); W(900); T('開き直しても検索条件が残る',ev("st.q")=='B邸'); ev("st.q='';render()")
   # タブ
