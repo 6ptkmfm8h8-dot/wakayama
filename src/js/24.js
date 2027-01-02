@@ -14,9 +14,9 @@ let FLK='';const flS=()=>{const v=JSON.stringify({d:today(),f:st.f,g:st.g||'',q:
 document.addEventListener('input',e=>{if(e.target.id==='sqi')setTimeout(flS,0)});
 try{const v=JSON.parse(localStorage.getItem('wk-flt')||'null');if(v&&v.d===today()){if(fOK(v.f))st.f=v.f;st.g=String(v.g||'').slice(0,60);st.q=String(v.q||'').slice(0,50)}}catch(e){}
 /* メンバー・グループ・工程の入力の途中を残す。登録できたら消す(日報・チャット・追加工事・案件追加は前からある) */
-const FDI=['ft','fmb','fg'];let FDS={};try{FDS=JSON.parse(localStorage.getItem('wk-fds')||'{}')||{}}catch(e){}
+const FDI=['ft','fmb','fg'];let FDS={};try{FDS=JSON.parse(localStorage.getItem('wk-fds')||'{}')||{};Object.keys(FDS).forEach(k=>{if(!(Date.now()-FDS[k]._t<864e5))delete FDS[k]})}catch(e){}
 const fdSv=()=>{try{localStorage.setItem('wk-fds',JSON.stringify(FDS))}catch(e){}},fdK=f=>f&&FDI.includes(f.id)&&st.pid?st.pid+'|'+f.id:'';
-document.addEventListener('input',e=>{const k=fdK(e.target.form);if(!k)return;const o=Object.fromEntries(new FormData(e.target.form)),n=['n','r','t','name','leader','work'].some(x=>String(o[x]||'').trim());if(n)FDS[k]=o;else delete FDS[k];fdSv()});
+document.addEventListener('input',e=>{const k=fdK(e.target.form);if(!k)return;const o=Object.fromEntries(new FormData(e.target.form)),n=['n','r','t','name','leader','work'].some(x=>String(o[x]||'').trim());o._t=Date.now();if(n)FDS[k]=o;else delete FDS[k];fdSv()});
 window.addEventListener('submit',e=>{const k=fdK(e.target);if(k&&!e.defaultPrevented&&k in FDS){const v=FDS[k];delete FDS[k];fdSv();/* 確認で止まったときは戻す */setTimeout(()=>{if(document.contains(e.target)){FDS[k]=v;fdSv()}},0)}},true);
 function fdPut(){FDI.forEach(i=>{const f=document.getElementById(i),v=FDS[fdK(f)];if(!v)return;for(const n in v){const x=f.elements[n];if(x&&x.type!=='hidden'&&!(x.value&&/^(n|r|t|name|leader|work)$/.test(n)))x.value=v[n]}})}
 render();

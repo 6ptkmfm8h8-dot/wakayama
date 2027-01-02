@@ -62,7 +62,7 @@ window.onDenied=async()=>{
  const d=s&&s.exists&&s.data(),n=sg('wk-name');
  if(d&&d.ok!==true&&sg('wk-ok')==='1'){showWait(r,String(d.n||n));return}
  /* 停止・パスワード変更のときは、端末に残った写しを消してから入り直してもらう */
- if(sg('wk-ok')==='1'){try{sessionStorage.setItem('wk-note',d?'パスワードが変わりました。新しいパスワードを入れてください':'この端末の利用が止められたか、登録がありません。もう一度登録してください')}catch(e){}await window.wipeLocal();location.reload();return}
+ if(sg('wk-ok')==='1'){try{sessionStorage.setItem('wk-note',d?'パスワードが変わりました。新しいパスワードを入れてください':'この端末の利用が止められたか、登録がありません。もう一度登録してください')}catch(e){}await window.wipeLocal(!d);location.reload();return}
  if(!document.getElementById('gate'))showGate(n,'はじめに、パスワードとお名前を入れてください');
 };
 claude.use('user').then(async u=>{

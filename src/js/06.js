@@ -42,14 +42,16 @@ function shrink(f,max,q){return new Promise((res,rej)=>{const u=URL.createObject
 let SLOW=0;const TO=p=>Promise.race([p,new Promise(r=>setTimeout(()=>{SLOW=1;r()},20000))]);
 /* 写真・資料の画面から送る。送れなかった分だけ、その場でもう一度送れる */
 const upAsk=async(p,l,kind,cat)=>{const left=await upFiles(p,l,kind,cat);if(left&&left.length)askOK('送れなかったものがあります',left.length+'件が残っています。電波のよい所で、もう一度送ってください。','もう一度送る',()=>upAsk(p,left,kind,cat));return left};
+/* 開くとパソコンで動いてしまう種類 */
+const XNG=/\.(exe|msi|bat|cmd|com|scr|pif|ps1|vbs|vbe|js|jse|wsf|hta|jar|lnk|reg|cpl|apk|dmg|pkg|sh|html?|xhtml|svg)$/i;
 async function upFiles(p,list,kind,cat){
  const say=t=>{const m=document.getElementById('xmsg');if(m)m.textContent=t};
- const db=CLOUDX?fsx():null;let i=0,skip=[];SLOW=0;
+ const db=CLOUDX?fsx():null,ng=[];let i=0,skip=[];SLOW=0;
  for(const f of list){i++;say('送っています '+i+'/'+list.length+' …');
   try{
    const tt=f._tt!==undefined?f._tt:kind==='photo'?await exT(f._src||f):'',ex=Object.assign({},tt?{tt:tt}:{},f._vid?{vid:f._vid}:{});let data,th='',mime=f.type||'';
    if(/^image\//.test(mime)){[data,th]=await shrinks(f,[kind==='photo'?[1600,.8]:[2000,.82],[360,.7]]);mime='image/jpeg'}
-   else{if(f.size>10*1024*1024){skip.push(f.name);continue}data=await readURL(f);if(!mime){mime='application/octet-stream'}}
+   else{if(XNG.test(f.name||'')){ng.push(f.name);continue}if(f.size>10*1024*1024){skip.push(f.name);continue}data=await readURL(f);if(!mime){mime='application/octet-stream'}}
    if(!CLOUDX){const lid=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);await lreq('readwrite',os=>os.put(Object.assign({id:lid,pid:String(p.id),kind:kind,cat:cat||'',name:f.name||'photo.jpg',mime:mime,size:Math.round(data.length*3/4),th:th,by:f._by||me0(),uid:'',t:f._t||new Date().toISOString(),data:data},ex)));continue}
    const id=f._xid||Date.now()+'_'+Math.random().toString(36).slice(2,6);/* 送り直しても同じ番号を使い、2枚にならないようにする */try{f._xid=id}catch(e){}const CH=700000,n=Math.ceil(data.length/CH);
    for(let g=0;g<n;g+=8){const b=db.batch();for(let k=g;k<Math.min(n,g+8);k++)b.set(db.collection('fchunks').doc(id+'_'+k),{fid:id,i:k,d:data.slice(k*CH,(k+1)*CH)});
@@ -59,6 +61,7 @@ async function upFiles(p,list,kind,cat){
   }catch(e){say('失敗しました: '+(e.message||e));return list.slice(i-1)}
  }
  if(!CLOUDX){FL.pid=null;FL.un=null;await localLoad(p.id)}
+ if(ng.length){say('安全のため、この種類のファイルは入れられません: '+ng.join('、'));return}
  if(skip.length){say('10MBを超えるため入れられませんでした: '+skip.join('、'));return}
  if(SLOW){say('電波が弱いため、まだ送り終わっていません。つながると自動で送られます。アプリの登録は消さないでください');return}
  say('完了しました');setTimeout(()=>say(''),2500);
