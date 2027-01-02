@@ -218,19 +218,14 @@ function phOf(d){const a=new Date(d+'T00:00:00'),b=new Date(a.getTime()+864e5).t
 const hmTM=()=>{const d=new Date();return (d.getMonth()+1)+'月'+d.getDate()+'日 '+'日月火水木金土'[d.getDay()]+'曜日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 
 const inToday=p=>{const d=today();return p.tasks.some(t=>!t.done&&t.s&&t.s<=d&&(t.e||t.s)>=d)||EV.some(e=>String(e.pid)===String(p.id)&&e.d<=d&&(e.e||e.d)>=d)||(p.visits||[]).some(v=>!v.out||ld(v.in)===d)};
-/* ホームの一番上。勤怠と日報は1つにまとめ、押す所を1か所ずつにする。管理者と事務員には、確認することの件数も出す */
+/* ホームの一番上。勤怠と日報は1つにまとめ、押す所を1か所ずつにする */
 function homeDay(){
  const r=atCur(),g=drGet(today(),drMe()),no=CLOUD&&!MYN(),old=atOld().length,
   t=no?'':r?(r.out?'退勤済み':'出勤中'):'未出勤',u=r?hm(r.in)+(r.out?' 〜 '+hm(r.out):' から'):'';
  return `<section class='hdy'>${no?'':`<div class='hda'><div><small>本日の勤怠</small><b class='${r&&!r.out?'on':''}'>${t}</b>${u?`<span>${u}</span>`:''}</div>${r&&r.out?`<button type='button' class='hdb' data-hgo='att'>見る</button>`:`<button type='button' class='hdb p' data-at='${r?'out':'pick'}'>${r?'退勤する':'出勤する'}</button>`}</div>${old?`<button type='button' class='hdw' data-hgo='att'>${lic('alert','sm')}<span>前の日の退勤がまだです</span>${lic('go','sm')}</button>`:''}`}
  <div class='hdr' data-dropen='all' role='button' tabindex='0' aria-label='本日の日報を確認する(${g?'確定済み':'未確定'})'><small>本日の日報</small><span class='${g?'ok':'ng'}'>${g?'確定済み':'未確定'}</span>${lic('go','sm')}</div></section>`}
-function homeChk(){
- if(!canCk())return '';const d=today(),s=atSt(d),x=S.reduce((t,p)=>t+(p.id==='etc0'?0:xwN(p)),0),n=S.reduce((t,p)=>t+(p.visits||[]).filter(v=>!v.out).length,0),
-  b=(a,t,c,u,w)=>`<button type='button' ${a} class='${w&&c?'ng':''}'><small>${t}</small><b>${c}<i>${u}</i></b></button>`;
- return `<section class='hck' aria-label='確認すること'>${b("data-hgo='xw'",'追加工事 未確認',x,'件',1)}${b(`data-at='li|dn|${d}'`,'日報 未確定',s.dn.length,'人',0)}${b("data-hgo='att'",'現場に入場中',n,'人',0)}</section>`}
 function homeTop(){
- const of=canCk()&&!ADM();
- return `<div class='hmg'><div class='hmn' data-hpm='1' role='button'><small id='hmd'>${hmTM()}</small><b>${esc(MYN()||'ゲスト')}さん${roleN()?`<small>${roleN()}</small>`:''}</b></div></div>${of?homeChk()+homeDay():homeDay()+homeChk()}`}
+ return `<div class='hmg'><div class='hmn' data-hpm='1' role='button'><small id='hmd'>${hmTM()}</small><b>${esc(MYN()||'ゲスト')}さん${roleN()?`<small>${roleN()}</small>`:''}</b></div></div>${homeDay()}`}
 /* 本日の現場。一覧の上にまとめ、下の一覧とは重ねない */
 const tdOn=()=>typeof EV!=='undefined'&&typeof xwBody!=='undefined'&&!yOn()&&st.f==='すべて'&&!st.ftd&&!st.favOnly&&!st.g;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hgo]');if(!b)return;st.pid=null;st.t=b.dataset.hgo;st.fo=0;if(st.t==='att')st.day=today();render();window.scrollTo(0,0)});
